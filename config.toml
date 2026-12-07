@@ -11,7 +11,7 @@ request_delay_seconds = 1.0
 [budget]
 # Hard cap on Anthropic API spending per week (Monday through Sunday, Eastern time).
 # Before each AI call the tracker prices the worst case; if it would pass this cap, the call is not made.
-weekly_usd = 2.00
+weekly_usd = 2.50
 # Held back from decisions so legislation always gets something.
 legislation_reserve_usd = 0.40
 # When a full write-up would break the cap, try the cheaper triage model before giving up.
