@@ -92,8 +92,11 @@ class AIError(Exception):
 
 
 def claude(model: str, system: str, prompt: str, *, api_key: str, max_tokens: int = 1500,
-           retries: int = 5) -> tuple[str, dict]:
-    """One Messages API call; returns the reply's text and the API's token counts."""
+           retries: int = 7) -> tuple[str, dict]:
+    """One Messages API call; returns the reply's text and the API's token counts.
+
+    A new API account starts with low rate limits, so busy or rate-limited replies (429, 529, 5xx)
+    are retried, waiting as long as the API's retry-after header asks (up to 90 seconds)."""
     body = json.dumps({
         "model": model,
         "max_tokens": max_tokens,
@@ -117,7 +120,11 @@ def claude(model: str, system: str, prompt: str, *, api_key: str, max_tokens: in
             detail = e.read().decode("utf-8", "replace")[:300]
             last = AIError(f"HTTP {e.code}: {detail}")
             if e.code in (429, 500, 502, 503, 504, 529):
-                time.sleep(min(60, 5 * 2 ** attempt))
+                try:
+                    wait = float(e.headers.get("retry-after") or 0)
+                except (TypeError, ValueError):
+                    wait = 0
+                time.sleep(min(90, max(wait, 5 * 2 ** attempt)))
                 continue
             break
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:

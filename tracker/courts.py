@@ -330,10 +330,9 @@ def digest(config: dict, store, ai, today: dt.date, log=print) -> dict:
     budget_hit = False
 
     # Pass 1: read and sort every decision.
-    for i, item in enumerate(work, 1):
-        if budget_hit:
-            keep.append(item)
-            continue
+    def sort_one(item) -> str:
+        """Returns 'done', 'fetch', 'ai' (AI call failed; worth retrying) or 'budget'."""
+        nonlocal budget_hit
         try:
             page = net.get_text(item["url"], user_agent=ua)
             time.sleep(float(g.get("request_delay_seconds", 1.0)))
@@ -341,7 +340,7 @@ def digest(config: dict, store, ai, today: dt.date, log=print) -> dict:
             item["attempts"] = item.get("attempts", 0) + 1
             (failed if item["attempts"] >= 3 else keep).append(item)
             log(f"  could not fetch {item['id']}: {e}")
-            continue
+            return "fetch"
         title, text = html_to_text(page)
         name = item.get("title") or re.sub(r"\s*\(\d{4} NY Slip Op \d+\)\s*$", "", title) or slip_cite(item["id"])
         decided = item.get("date") or _decided_date(text) or item["collected"]
@@ -350,15 +349,13 @@ def digest(config: dict, store, ai, today: dt.date, log=print) -> dict:
         except BudgetExceeded as e:
             log(f"  {e}; the rest carry over to next week")
             budget_hit = True
-            keep.append(item)
-            continue
+            return "budget"
         except net.AIError as e:
             log(f"  triage failed for {item['id']}: {e}")
-            keep.append(item)
-            continue
+            return "ai"
         if tri["category"] in exclude:
             excluded[tri["category"]] = excluded.get(tri["category"], 0) + 1
-            continue
+            return "done"
         entry = {
             "id": item["id"], "cite": slip_cite(item["id"]), "url": item["url"], "name": name,
             "court": item["court"], "decided": decided, "docket": item.get("docket", ""),
@@ -369,8 +366,30 @@ def digest(config: dict, store, ai, today: dt.date, log=print) -> dict:
         if is_full_writeup(tri, item["court"], config):
             texts[item["id"]] = text
         entries.append(entry)
+        return "done"
+
+    retry: list = []
+    for i, item in enumerate(work, 1):
+        if budget_hit:
+            keep.append(item)
+            continue
+        status = sort_one(item)
+        if status == "ai":
+            retry.append(item)
+        elif status == "budget":
+            keep.append(item)
         if i % 25 == 0:
             log(f"  {i}/{len(work)} read")
+
+    # Second chance for decisions whose AI call failed (usually a brief rate limit on a new account).
+    if retry and not budget_hit:
+        log(f"  retrying {len(retry)} decision(s) after a pause")
+        time.sleep(float(c.get("retry_pause_seconds", 90)))
+        for item in retry:
+            if budget_hit or sort_one(item) in ("ai", "budget"):
+                keep.append(item)
+    else:
+        keep.extend(retry)
 
     # Pass 2: full write-ups, most important first.
     wanted = sorted((e for e in entries if e["id"] in texts),
@@ -400,7 +419,7 @@ def digest(config: dict, store, ai, today: dt.date, log=print) -> dict:
         "dropped_stale": [{"id": d["id"], "url": d["url"], "title": d.get("title", ""), "court": d["court"]} for d in dropped],
         "budget_hit": budget_hit,
     }
-    log(f"digest: {len(entries)} civil decision(s), "
+    log(f"digest: {len(entries)} decision(s), "
         f"{sum(1 for e in entries if e['full'])} with full write-ups; excluded {sum(excluded.values())}")
     return record
 

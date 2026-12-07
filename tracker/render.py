@@ -267,7 +267,7 @@ def decisions_body(rec: dict, case_types: list[str]) -> str:
         left_txt = f" · {left} left out ({parts})"
     head = (f'<p class="eyebrow">Week of {escape(fmt_range(rec.get("range")))} · updated {escape(fmt_date(rec["generated"]))}</p>'
             f'<h1>Appellate decisions</h1>'
-            f'<p class="meta">{len(entries)} civil decision{"s" if len(entries) != 1 else ""} · '
+            f'<p class="meta">{len(entries)} decision{"s" if len(entries) != 1 else ""} · '
             f'{full} with full write-ups{escape(left_txt)}</p>')
     groups = {}
     for e in entries:
@@ -287,7 +287,7 @@ def decisions_body(rec: dict, case_types: list[str]) -> str:
                       f'<ul>{"".join(_also_item(e) for e in rest)}</ul></details>')
         sections.append(f'<section class="group" id="{slug(t)}"><h2>{escape(t)}<span class="count">{len(items)}</span></h2>{html_}</section>')
     if not entries:
-        sections.append('<div class="empty">No civil decisions were released this week.</div>')
+        sections.append('<div class="empty">No decisions in your categories were released this week.</div>')
     if rec.get("budget_hit"):
         head += ('<div class="notice">The $' + f'{rec.get("spend", {}).get("limit", 2):.2f}'
                  + ' weekly cap was reached. Anything not yet sorted carries over to next week; '
