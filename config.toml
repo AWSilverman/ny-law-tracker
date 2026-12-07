@@ -1,0 +1,123 @@
+# New York Law Tracker settings.
+# Edit freely on GitHub (open this file, tap the pencil). Changes apply on the next run.
+
+[general]
+site_title = "New York Law Tracker"
+# Identifies the tracker politely to the court and Senate servers.
+user_agent = "NY-Law-Tracker/1.0 (personal legal research)"
+# Pause between requests to the court website, in seconds.
+request_delay_seconds = 1.0
+
+[budget]
+# Hard cap on Anthropic API spending per week (Monday through Sunday, Eastern time).
+# Before each AI call the tracker prices the worst case; if it would pass this cap, the call is not made.
+weekly_usd = 2.00
+# Held back from decisions so legislation always gets something.
+legislation_reserve_usd = 0.40
+# When a full write-up would break the cap, try the cheaper triage model before giving up.
+fallback_to_triage_model = true
+
+# US dollars per million tokens, from platform.claude.com/docs/en/about-claude/pricing (Dec. 2026).
+# If Anthropic changes its prices, update these lines.
+[budget.prices]
+"claude-haiku-5-5" = { input = 0.10, output = 0.50, input_over_100k = 0.50, output_over_100k = 2.50 }
+"claude-sonnet-5-5" = { input = 2.00, output = 10.00 }
+
+[models]
+# Anthropic model IDs. Triage sorts every decision cheaply; summary writes the full write-ups.
+# To spend about a tenth as much, set summary to the triage model (shorter, plainer write-ups).
+triage = "claude-haiku-5-5"
+summary = "claude-sonnet-5-5"
+# Safety cap on decisions sent to the AI in one weekly run (controls API spend).
+max_decisions_per_digest = 700
+# Safety cap on bills examined in one weekly run.
+max_bills_per_digest = 8000
+
+# ---------------------------------------------------------------- COURTS
+
+[courts]
+# The Law Reporting Bureau's RSS page. The tracker finds the feed links on it.
+rss_index_url = "https://www.nycourts.gov/reporter/RSS.shtml"
+# Only decisions released within this many days are picked up (keeps the first run to about a week).
+lookback_days = 10
+# A decision still waiting after this many days (because the weekly cap ran out) is dropped,
+# and listed with a link on the page instead.
+carry_over_days = 21
+
+# Feeds to follow: name as it appears on the RSS page, and the label shown on your pages.
+feeds = [
+  { name = "Court of Appeals Decisions", label = "Court of Appeals" },
+  { name = "Appellate Division, First Department, Decisions", label = "App. Div., 1st Dept." },
+  { name = "Appellate Division, Second Department, Decisions", label = "App. Div., 2d Dept." },
+  { name = "Appellate Division, Third Department, Decisions", label = "App. Div., 3d Dept." },
+  { name = "Appellate Division, Fourth Department, Decisions", label = "App. Div., 4th Dept." },
+]
+
+# If the tracker ever can't find a feed by name, paste its exact URL here, e.g.
+# feed_overrides = [ { label = "App. Div., 3d Dept.", url = "https://..." } ]
+feed_overrides = []
+
+# Backup source: the running decision lists for each Appellate Division department.
+index_pages = [
+  { label = "App. Div., 1st Dept.", url = "https://www.nycourts.gov/reporter/slipidx/aidxtable_1.shtml" },
+  { label = "App. Div., 2d Dept.", url = "https://www.nycourts.gov/reporter/slipidx/aidxtable_2.shtml" },
+  { label = "App. Div., 3d Dept.", url = "https://www.nycourts.gov/reporter/slipidx/aidxtable_3.shtml" },
+  { label = "App. Div., 4th Dept.", url = "https://www.nycourts.gov/reporter/slipidx/aidxtable_4.shtml" },
+]
+
+[courts.scope]
+# Categories left off the page entirely. Remove one to bring it back.
+# Options: criminal, family_court, court_of_claims, attorney_discipline, admin_benefits, surrogate
+exclude = ["criminal", "family_court", "court_of_claims", "attorney_discipline", "admin_benefits"]
+
+# Case types used to group the decisions page, in display order.
+case_types = [
+  "Civil Procedure & Evidence",
+  "Torts & Personal Injury",
+  "Labor Law §§ 200, 240, 241",
+  "Medical Malpractice",
+  "Contracts & Commercial",
+  "Insurance",
+  "Real Property & Foreclosure",
+  "Landlord-Tenant",
+  "Matrimonial",
+  "Trusts & Estates",
+  "Article 78 & Government",
+  "Election Law",
+  "Employment & Civil Rights",
+  "Municipal & Land Use",
+  "Other Civil",
+]
+
+# A decision gets a full write-up if it is from the Court of Appeals, is a full opinion,
+# reverses or modifies, or draws a dissent. These case types always get one too.
+always_full_case_types = ["Election Law"]
+
+# ----------------------------------------------------------- LEGISLATION
+
+[legislation]
+# Which events to report. Options: introduced, signed, vetoed, delivered_to_governor
+events = ["introduced", "signed"]
+
+# What counts as relevant. The AI applies these definitions to each candidate bill.
+[legislation.areas]
+"Court of Claims" = "Changes to the Court of Claims Act, the Court of Claims' jurisdiction, judges, or procedure, or to claims against the State (including notice-of-claim rules, waiver of sovereign immunity, and State liability)."
+"Supreme Court" = "Changes to the jurisdiction, procedure, practice, judges, or administration of the New York State Supreme Court, or to the proceedings it hears: for example the CPLR, the Judiciary Law, Election Law article 16 proceedings, the RPAPL, Mental Hygiene Law article 81, the Domestic Relations Law's procedural provisions, and court-practice provisions of other laws."
+"Public protection" = "Public safety and criminal justice: the Penal Law, the Criminal Procedure Law, the Correction Law, and the laws governing DOCCS, the State Police, DCJS, the Division of Homeland Security and Emergency Services, the Office of Victim Services, the Commission of Correction, parole, and similar public-protection agencies."
+
+# Cheap first-pass screen before the AI looks. A bill passes if its law section or
+# title/summary matches any of these (case-insensitive).
+[legislation.prefilter]
+law_sections = [
+  "Court of Claims Act", "Judiciary Law", "Civil Practice Law and Rules", "CPLR",
+  "Correction Law", "Penal Law", "Criminal Procedure Law", "Executive Law",
+  "State Finance Law", "Election Law", "Real Property Actions and Proceedings Law",
+  "Mental Hygiene Law", "Family Court Act", "Domestic Relations Law", "Vehicle and Traffic Law",
+  "Public Officers Law", "General Municipal Law", "Court of Claims",
+]
+keywords = [
+  "court of claims", "supreme court", "claims against the state", "civil practice",
+  "judiciary", "judge", "justice", "court", "correction", "incarcerat", "state police",
+  "criminal justice", "parole", "homeland security", "victim", "firearm", "sex offender",
+  "law enforcement", "police", "prison", "jail", "probation", "sentenc", "bail",
+]

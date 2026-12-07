@@ -1,0 +1,231 @@
+"""New York bills from the State Senate's Open Legislation API: what was introduced or signed this week
+that touches the Court of Claims, the Supreme Court, or public protection."""
+from __future__ import annotations
+
+import datetime as dt
+import re
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+from . import net
+from .budget import BudgetExceeded
+
+EVENT_PATTERNS = {
+    "signed": re.compile(r"SIGNED\s+CHAP\.?\s*(\d+)", re.I),
+    "vetoed": re.compile(r"VETOED\s+MEMO\.?\s*(\d+)?", re.I),
+    "delivered_to_governor": re.compile(r"DELIVERED\s+TO\s+GOVERNOR", re.I),
+}
+EVENT_ORDER = ["signed", "vetoed", "delivered_to_governor", "introduced"]
+EVENT_LABELS = {
+    "signed": "Signed into law",
+    "vetoed": "Vetoed",
+    "delivered_to_governor": "Delivered to the Governor",
+    "introduced": "Newly introduced",
+}
+
+
+def bill_url(session: int, print_no: str) -> str:
+    return f"https://www.nysenate.gov/legislation/bills/{session}/{print_no}"
+
+
+def _items(obj) -> list:
+    if isinstance(obj, dict):
+        items = obj.get("items", [])
+        return list(items.values()) if isinstance(items, dict) else list(items)
+    return list(obj or [])
+
+
+def flatten_bill(result: dict) -> dict:
+    """The fields the tracker uses, from an Open Legislation bill response's `result`."""
+    amendments = (result.get("amendments") or {}).get("items") or {}
+    if isinstance(amendments, list):
+        amendments = {a.get("version", ""): a for a in amendments}
+    version = result.get("activeVersion", "")
+    amend = amendments.get(version) or (amendments[sorted(amendments)[-1]] if amendments else {})
+    sponsor = ((result.get("sponsor") or {}).get("member") or {})
+    same_as = [s.get("printNo") or s.get("basePrintNo") for s in _items(amend.get("sameAs"))]
+    return {
+        "print_no": result.get("basePrintNo") or result.get("printNo", ""),
+        "session": int(result.get("session") or 0),
+        "title": result.get("title") or "",
+        "summary": result.get("summary") or "",
+        "status": ((result.get("status") or {}).get("statusDesc")) or "",
+        "sponsor": sponsor.get("fullName") or sponsor.get("shortName") or "",
+        "published": result.get("publishedDateTime") or "",
+        "resolution": bool((result.get("billType") or {}).get("resolution")),
+        "law_section": amend.get("lawSection") or "",
+        "law_code": amend.get("lawCode") or "",
+        "act_clause": amend.get("actClause") or "",
+        "memo": amend.get("memo") or "",
+        "full_text": amend.get("fullText") or "",
+        "same_as": [s for s in same_as if s],
+        "actions": [{"date": a.get("date", ""), "text": a.get("text", "")} for a in _items(result.get("actions"))],
+    }
+
+
+def events_in_window(bill: dict, start: str, end: str, wanted: list[str]) -> list[dict]:
+    """Events (signed, introduced, ...) that happened to this bill between start and end (YYYY-MM-DD)."""
+    found = []
+    for a in bill["actions"]:
+        if not (start <= a["date"] <= end):
+            continue
+        for kind, pat in EVENT_PATTERNS.items():
+            m = pat.search(a["text"])
+            if kind in wanted and m:
+                found.append({"kind": kind, "date": a["date"],
+                              "number": m.group(1) if m.groups() else None})
+    pub = bill["published"][:10]
+    if "introduced" in wanted and pub and start <= pub <= end:
+        found.append({"kind": "introduced", "date": pub, "number": None})
+    return found
+
+
+def prefilter(bill: dict, config: dict) -> bool:
+    pf = config["legislation"]["prefilter"]
+    section = bill["law_section"].lower()
+    if any(s.lower() in section for s in pf["law_sections"]):
+        return True
+    hay = f"{bill['title']} {bill['summary']} {bill['act_clause']}".lower()
+    return any(k.lower() in hay for k in pf["keywords"])
+
+
+def changed_bills(key: str, ua: str, since: str, until: str, cap: int, log) -> list[tuple[str, int]]:
+    ids: dict[tuple[str, int], None] = {}
+    offset = 1
+    while True:
+        resp = net.openleg(f"/bills/updates/{since}/{until}", key=key, user_agent=ua,
+                           limit=1000, offset=offset, type="processed")
+        result = resp.get("result") or {}
+        items = _items(result)
+        for it in items:
+            ident = it.get("id") if isinstance(it.get("id"), dict) else it
+            bp, sess = ident.get("basePrintNo"), ident.get("session")
+            if bp and sess:
+                ids[(bp, int(sess))] = None
+        end, total = resp.get("offsetEnd") or 0, resp.get("total") or 0
+        if not items or end >= total or len(ids) >= cap:
+            break
+        offset = end + 1
+    log(f"legislation: {len(ids)} bill(s) changed since {since[:10]}")
+    return list(ids)[:cap]
+
+
+def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print) -> dict:
+    g, leg = config["general"], config["legislation"]
+    ua = g["user_agent"]
+    state = store.load("state.json", {})
+    since = state.get("legislation_through") or (now - dt.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%S")
+    until = now.strftime("%Y-%m-%dT%H:%M:%S")
+    record = {"generated": now.date().isoformat(), "range": [since[:10], until[:10]],
+              "entries": [], "screened": 0, "error": None}
+    if not key:
+        record["error"] = "No Open Legislation API key is set, so legislation was skipped this week."
+        return record
+
+    reported: dict = store.load("bills_reported.json", {})
+    try:
+        ids = changed_bills(key, ua, since, until, int(config["models"]["max_bills_per_digest"]), log)
+    except net.FetchError as e:
+        record["error"] = f"Could not reach the Open Legislation API: {e}"
+        return record
+
+    def fetch(ident):
+        bp, sess = ident
+        time.sleep(0.15)
+        try:
+            resp = net.openleg(f"/bills/{sess}/{bp}", key=key, user_agent=ua, view="no_fulltext")
+            return flatten_bill(resp.get("result") or {})
+        except net.FetchError as e:
+            log(f"  could not fetch {bp}-{sess}: {e}")
+            return None
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        bills = [b for b in pool.map(fetch, ids) if b and not b["resolution"]]
+
+    candidates = []
+    for b in bills:
+        evs = [e for e in events_in_window(b, since[:10], until[:10], leg["events"])
+               if f"{b['print_no']}-{b['session']}:{e['kind']}" not in reported]
+        if evs and prefilter(b, config):
+            candidates.append((b, sorted(evs, key=lambda e: EVENT_ORDER.index(e["kind"]))[0]))
+    record["screened"] = len(candidates)
+    log(f"legislation: {len(candidates)} candidate(s) after the keyword screen")
+    # Signed laws first, so a tight budget goes to them.
+    candidates.sort(key=lambda be: EVENT_ORDER.index(be[1]["kind"]))
+
+    entries: list[dict] = []
+    by_print: dict[tuple[str, str], dict] = {}
+    unscreened = 0
+    budget_hit = False
+    for b, ev in candidates:
+        # One entry for a Senate/Assembly pair at the same stage.
+        twin = next((by_print[(s, ev["kind"])] for s in b["same_as"] if (s, ev["kind"]) in by_print), None)
+        if twin:
+            twin["same_as"] = sorted(set(twin["same_as"]) | {b["print_no"]})
+            reported[f"{b['print_no']}-{b['session']}:{ev['kind']}"] = until[:10]
+            continue
+        if budget_hit:
+            unscreened += 1
+            continue
+        try:
+            tri = ai.triage_bill(b)
+        except BudgetExceeded as e:
+            log(f"  {e}; remaining bills not screened")
+            budget_hit = True
+            unscreened += 1
+            continue
+        except net.AIError as e:
+            log(f"  screen failed for {b['print_no']}: {e}")
+            continue
+        if not tri["relevant"]:
+            continue
+        tail = None
+        if ev["kind"] == "signed":
+            try:
+                full = net.openleg(f"/bills/{b['session']}/{b['print_no']}", key=key, user_agent=ua)
+                tail = flatten_bill(full.get("result") or {})["full_text"][-3000:] or None
+            except net.FetchError:
+                pass
+        stage = _stage(ev)
+        try:
+            summ = ai.summarize_bill(b, stage, tail)
+        except BudgetExceeded as e:
+            log(f"  {e}; showing the official summary for {b['print_no']}")
+            budget_hit = True
+            summ = {"takeaway": "", "what_it_does": b["summary"], "effective": None}
+        except net.AIError as e:
+            log(f"  summary failed for {b['print_no']}: {e}")
+            summ = {"takeaway": "", "what_it_does": b["summary"], "effective": None}
+        entry = {
+            "print_no": b["print_no"], "session": b["session"], "url": bill_url(b["session"], b["print_no"]),
+            "same_as": [s for s in b["same_as"]], "title": b["title"], "sponsor": b["sponsor"],
+            "law_section": b["law_section"], "status": b["status"], "event": ev["kind"],
+            "event_date": ev["date"], "chapter": ev["number"] if ev["kind"] == "signed" else None,
+            "stage": stage, "areas": tri["areas"], "takeaway": summ.get("takeaway") or "",
+            "what_it_does": summ.get("what_it_does") or "", "effective": summ.get("effective"),
+        }
+        entries.append(entry)
+        by_print[(b["print_no"], ev["kind"])] = entry
+        reported[f"{b['print_no']}-{b['session']}:{ev['kind']}"] = until[:10]
+
+    # Keep the "already reported" list to about two years.
+    old = (now - dt.timedelta(days=760)).date().isoformat()
+    store.save("bills_reported.json", {k: v for k, v in reported.items() if v >= old})
+    state["legislation_through"] = until
+    store.save("state.json", state)
+    record["entries"] = entries
+    record["unscreened"] = unscreened
+    record["budget_hit"] = budget_hit
+    log(f"legislation: {len(entries)} relevant bill(s)")
+    return record
+
+
+def _stage(ev: dict) -> str:
+    when = dt.date.fromisoformat(ev["date"]).strftime("%b %-d, %Y")
+    if ev["kind"] == "signed":
+        return f"Signed {when}" + (f", Chapter {ev['number']}" if ev["number"] else "")
+    if ev["kind"] == "vetoed":
+        return f"Vetoed {when}" + (f" (Veto Memo {ev['number']})" if ev["number"] else "")
+    if ev["kind"] == "delivered_to_governor":
+        return f"Delivered to the Governor {when}"
+    return f"Introduced {when}"
