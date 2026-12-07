@@ -1,0 +1,63 @@
+yaml
+name: NY Law Tracker
+
+on:
+  schedule:
+    # GitHub schedules run on UTC. 10:17 UTC is 5:17 a.m. Eastern in winter (6:17 in summer).
+    - cron: "17 10 * * *"   # every day: pick up newly released decisions
+    - cron: "41 11 * * 6"   # Saturday: write the weekly digest (6:41 a.m. Eastern in winter)
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "What to run"
+        type: choice
+        options: [check, collect, digest, render]
+        default: check
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tracker
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Choose task
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "task=${{ inputs.task }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "41 11 * * 6" ]; then
+            echo "task=digest" >> "$GITHUB_OUTPUT"
+          else
+            echo "task=collect" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENLEG_API_KEY: ${{ secrets.OPENLEG_API_KEY }}
+        run: python run.py ${{ steps.pick.outputs.task }}
+
+      - name: Save data and pages
+        if: always() && steps.pick.outputs.task != 'check'
+        run: |
+          git config user.name "ny-law-tracker"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            git commit -m "Tracker: ${{ steps.pick.outputs.task }} $(date -u +%Y-%m-%d)"
+            git push
+          fi
