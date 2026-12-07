@@ -34,6 +34,31 @@ def load_config() -> dict:
         return tomllib.load(f)
 
 
+def merge_records(old: dict, new: dict) -> dict:
+    """Combine two digests saved under the same date: entries added together (no duplicates),
+    left-out counts summed, date range widened; the newer run's spend and carry-over win."""
+    if not old:
+        return new
+    merged = dict(new)
+    sample = (new.get("entries") or old.get("entries") or [{}])[0]
+    key = "id" if "id" in sample else "print_no"
+    seen = {e.get(key) for e in new.get("entries", [])}
+    merged["entries"] = [e for e in old.get("entries", []) if e.get(key) not in seen] + new.get("entries", [])
+    if "excluded" in old or "excluded" in new:
+        counts = dict(old.get("excluded", {}))
+        for k, v in new.get("excluded", {}).items():
+            counts[k] = counts.get(k, 0) + v
+        merged["excluded"] = counts
+    ranges = [r for r in (old.get("range"), new.get("range")) if r]
+    if ranges:
+        merged["range"] = [min(r[0] for r in ranges), max(r[1] for r in ranges)]
+    for k in ("unreadable", "dropped_stale"):
+        if k in old or k in new:
+            merged[k] = old.get(k, []) + new.get(k, [])
+    merged["budget_hit"] = bool(old.get("budget_hit") or new.get("budget_hit"))
+    return merged
+
+
 def cmd_collect(config, store, now):
     report = courts.collect(config, store, now.date())
     return 0 if report["feeds"] or report["index_pages"] else 1
@@ -58,8 +83,9 @@ def cmd_digest(config, store, now):
     leg = legislation.digest(config, store, ai, now.replace(tzinfo=None), leg_key)
 
     dec["spend"] = leg["spend"] = budget.summary()
-    store.save_week("decisions", week, dec)
-    store.save_week("legislation", week, leg)
+    # A second digest on the same day adds to that day's page instead of replacing it.
+    store.save_week("decisions", week, merge_records(store.load_week("decisions", week), dec))
+    store.save_week("legislation", week, merge_records(store.load_week("legislation", week), leg))
     render.write_site(store, config)
     print(f"done: {ai.calls} AI call(s); ${budget.spent:.2f} of ${budget.limit:.2f} spent this week")
     return 0
