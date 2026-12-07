@@ -57,18 +57,17 @@ feeds = [
 # feed_overrides = [ { label = "App. Div., 3d Dept.", url = "https://..." } ]
 feed_overrides = []
 
-# Backup source: the running decision lists for each Appellate Division department.
-index_pages = [
-  { label = "App. Div., 1st Dept.", url = "https://www.nycourts.gov/reporter/slipidx/aidxtable_1.shtml" },
-  { label = "App. Div., 2d Dept.", url = "https://www.nycourts.gov/reporter/slipidx/aidxtable_2.shtml" },
-  { label = "App. Div., 3d Dept.", url = "https://www.nycourts.gov/reporter/slipidx/aidxtable_3.shtml" },
-  { label = "App. Div., 4th Dept.", url = "https://www.nycourts.gov/reporter/slipidx/aidxtable_4.shtml" },
-]
+# Backup source: the Law Reporting Bureau index pages. Turned off: the pages tried so far
+# showed only older decisions, and the daily RSS check already catches everything.
+index_pages = []
+
+# After an AI call fails (usually a brief rate limit), wait this long and try those decisions once more.
+retry_pause_seconds = 90
 
 [courts.scope]
 # Categories left off the page entirely. Remove one to bring it back.
 # Options: criminal, family_court, court_of_claims, attorney_discipline, admin_benefits, surrogate
-exclude = ["criminal", "family_court", "court_of_claims", "attorney_discipline", "admin_benefits"]
+exclude = ["criminal", "court_of_claims", "attorney_discipline", "admin_benefits"]
 
 # Case types used to group the decisions page, in display order.
 case_types = [
@@ -81,6 +80,12 @@ case_types = [
   "Real Property & Foreclosure",
   "Landlord-Tenant",
   "Matrimonial",
+  "Custody & Visitation",
+  "Abuse, Neglect & Termination of Parental Rights",
+  "Child & Spousal Support",
+  "Family Offense",
+  "Juvenile Delinquency & PINS",
+  "Other Family Court",
   "Trusts & Estates",
   "Article 78 & Government",
   "Election Law",
