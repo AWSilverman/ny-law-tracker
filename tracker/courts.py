@@ -13,7 +13,9 @@ from html.parser import HTMLParser
 from . import net
 from .budget import BudgetExceeded
 
-SLIP_RE = re.compile(r"/reporter/3dseries/(\d{4})/(\d{4})_(\d{5})\.htm", re.I)
+# Matches both https://www.nycourts.gov/reporter/3dseries/2026/2026_06933.htm and the
+# "current" form the court's RSS feeds use: /reporter/current/3dseries/2026/2026_06933.shtml
+SLIP_RE = re.compile(r"/reporter/(?:current/)?3dseries/(\d{4})/(\d{4})_(\d{5})\.s?html?", re.I)
 HREF_RE = re.compile(r"""href\s*=\s*["']([^"']+)["']""", re.I)
 MONTHS = ("january february march april may june july august september "
           "october november december").split()
@@ -189,10 +191,11 @@ def parse_index_page(page: str, base_url: str) -> list[dict]:
     marks = [(m.start(), parse_long_date(m.group(0)))
              for m in re.finditer(r"Cases\s+Decided\s+[A-Z][a-z]+\.?\s+\d{1,2},\s*\d{4}", page)]
     for row in re.finditer(r"<tr\b.*?</tr>", page, re.I | re.S):
-        hrefs = [h for h in HREF_RE.findall(row.group(0)) if SLIP_RE.search(h)]
+        hrefs = [urllib.parse.urljoin(base_url, h) for h in HREF_RE.findall(row.group(0))]
+        hrefs = [h for h in hrefs if SLIP_RE.search(h)]
         if not hrefs:
             continue
-        url = urllib.parse.urljoin(base_url, hrefs[0])
+        url = hrefs[0]
         cells = [strip_tags(c) for c in re.findall(r"<t[dh]\b.*?</t[dh]>", row.group(0), re.I | re.S)]
         cells = [c for c in cells if c]
         date = None
@@ -251,7 +254,7 @@ def collect(config: dict, store, today: dt.date, log=print) -> dict:
             if sid in seen or sid in queued_ids:
                 continue
             queue.append({
-                "id": sid, "url": canonical_url(sid), "title": it.get("title", ""),
+                "id": sid, "url": it["link"] if it["link"].startswith("http") else canonical_url(sid), "title": it.get("title", ""),
                 "court": label, "date": it.get("date"), "docket": it.get("docket", ""),
                 "collected": today.isoformat(), "attempts": 0,
             })
