@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c3460">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Law Tracker">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
+<meta name="robots" content="noindex,nofollow">
+<title>Legislation, week of Dec 12, 2026 · New York Law Tracker</title>
+<style>
+:root{--paper:#fbfaf6;--card:#fff;--ink:#1c2230;--muted:#5d6676;--line:#e4e1d8;--accent:#1f3a68;
+--accent-soft:#e8edf6;--rev:#8a4b00;--rev-bg:#fbefdc;--mod:#6b5a00;--mod-bg:#f6f0d2;--dis:#8b2331;--dis-bg:#f8e4e6;
+--neutral-bg:#eeede8;--quote:#f4f2ec}
+@media (prefers-color-scheme:dark){:root{--paper:#14171d;--card:#1b1f27;--ink:#e7e5df;--muted:#a3a9b5;--line:#2c313b;
+--accent:#9db6e6;--accent-soft:#232c3d;--rev:#f1b46a;--rev-bg:#3a2a14;--mod:#e5d27a;--mod-bg:#353016;--dis:#f0959f;
+--dis-bg:#3b1f24;--neutral-bg:#262a33;--quote:#20242d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.top{position:sticky;top:0;z-index:5;background:#1c3460;color:#f4ecd9;padding-top:env(safe-area-inset-top);
+box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.top-inner{max-width:780px;margin:0 auto;padding:10px max(20px,env(safe-area-inset-right)) 10px max(20px,env(safe-area-inset-left));
+display:flex;align-items:center;gap:14px}
+.brand{font-family:"Iowan Old Style","Charter","Georgia",serif;font-weight:700;font-size:17px;letter-spacing:.2px;margin-right:auto}
+.topnav a{text-decoration:none;color:rgba(244,236,217,.72);font-size:14px;font-weight:600;padding:6px 10px;border-radius:999px}
+.topnav a.on{color:#fff;background:rgba(255,255,255,.14)}
+a,button{-webkit-tap-highlight-color:transparent}
+.refresh{display:none;border:0;background:none;color:rgba(244,236,217,.85);width:36px;height:36px;border-radius:999px;padding:0;
+align-items:center;justify-content:center;cursor:pointer}
+.refresh:active{background:rgba(255,255,255,.14)}
+.refresh svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.app .refresh{display:inline-flex}
+.tabbar{display:none}
+@media (max-width:700px){
+.topnav{display:none}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);
+background:color-mix(in srgb,var(--paper) 97%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right))}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--muted);
+font-size:11px;font-weight:600;padding:4px 0}
+.tabbar a.on{color:var(--accent)}
+.tabbar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+main{padding:20px 16px 36px}
+footer{padding:0 16px 20px}
+h1{font-size:28px}
+}
+main{max-width:780px;margin:0 auto;padding:26px 20px 60px}
+.eyebrow{color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;margin:0 0 6px}
+h1{font-family:"Iowan Old Style","Charter","Georgia",serif;font-size:32px;line-height:1.15;margin:0 0 8px}
+.meta{color:var(--muted);font-size:14.5px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
+.chip{font-size:13.5px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);
+padding:5px 11px;border-radius:999px;white-space:nowrap}
+.chip b{color:var(--muted);font-weight:700;font-size:12px;margin-left:7px;padding:1px 7px;border-radius:999px;background:var(--neutral-bg)}
+.group{margin-top:34px;scroll-margin-top:calc(64px + env(safe-area-inset-top))}
+h2{font-family:"Iowan Old Style","Charter","Georgia",serif;font-size:22px;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+h2 .count{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:13px;color:var(--muted);font-weight:600;margin-left:6px}
+h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:22px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+.name{font-family:"Iowan Old Style","Charter","Georgia",serif;font-size:19px;font-weight:700;line-height:1.3;text-decoration:none}
+.name:hover{text-decoration:underline}
+.sub-meta{color:var(--muted);font-size:13.5px;margin-top:3px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.3px;padding:2px 8px;border-radius:6px;background:var(--neutral-bg);color:var(--muted)}
+.tag.reversed{background:var(--rev-bg);color:var(--rev)}.tag.modified{background:var(--mod-bg);color:var(--mod)}
+.tag.dissent{background:var(--dis-bg);color:var(--dis)}.tag.area{background:var(--accent-soft);color:var(--accent)}
+.takeaway{font-size:16.5px;font-weight:600;margin:12px 0 10px;line-height:1.5}
+dl{margin:0}dt{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700;margin-top:10px}
+dd{margin:2px 0 0}
+blockquote{margin:12px 0 0;padding:10px 14px;background:var(--quote);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;
+font-family:"Iowan Old Style","Charter","Georgia",serif;font-size:15.5px}
+blockquote cite{display:block;font-style:normal;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;color:var(--muted);margin-top:4px}
+.auth{font-size:13px;color:var(--muted);margin:10px 0 0}
+.flag{font-size:12.5px;color:var(--muted);margin:10px 0 0;font-style:italic}
+details.also{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 18px;margin:0 0 14px}
+details.also summary{cursor:pointer;font-weight:600;font-size:14.5px;padding:10px 0;color:var(--muted)}
+details.also ul{list-style:none;margin:0;padding:0 0 8px}
+details.also li{padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}
+details.also li a{font-weight:600;text-decoration:none}
+details.also .sub-meta{margin:2px 0 3px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:22px;color:var(--muted);text-align:center;margin-top:24px}
+.notice{background:var(--rev-bg);color:var(--rev);border-radius:10px;padding:10px 14px;font-size:14px;margin-top:16px}
+main>.notice:first-child{margin:0 0 20px}
+footer{max-width:780px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+footer p{margin:6px 0}
+.weeks{list-style:none;padding:0;margin:20px 0}
+.weeks li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.weeks li span{color:var(--muted);font-size:14px}
+</style></head>
+<body><header class="top"><div class="top-inner"><div class="brand">New York Law Tracker</div><nav class="topnav"><a href="../index.html" class="">Decisions</a><a href="../legislation.html" class="on">Legislation</a><a href="../archive.html" class="">Archive</a></nav><button id="refresh" class="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div></header>
+<main><p class="eyebrow">Week of Dec 6 – Dec 12, 2026 · updated Dec 12, 2026</p><h1>Legislation</h1><p class="meta">0 bills affecting Court of Claims, Supreme Court or Public protection</p><div class="empty">No relevant bills were introduced or signed this week.</div><p class="flag">AI cost this week: $0.83 of the $2.50 weekly cap.</p></main>
+<footer><p>Summaries are written by AI from the official text and can be wrong. Read the decision or bill before relying on it.</p>
+<p>Sources: NY State Law Reporting Bureau (Slip Opinion Service) · NY State Senate Open Legislation.</p></footer>
+<nav class="tabbar" aria-label="Sections"><a href="../index.html" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7.5 20h9M4.5 7.5h15M4.5 7.5 2 13a2.6 2.6 0 0 0 5 0L4.5 7.5zM19.5 7.5 17 13a2.6 2.6 0 0 0 5 0l-2.5-5.5z"/></svg><span>Decisions</span></a><a href="../legislation.html" class="on" aria-current=page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg><span>Legislation</span></a><a href="../archive.html" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v4H4zM5.5 8v12h13V8M10 12h4"/></svg><span>Archive</span></a></nav>
+<script>
+(function(){
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function(){ navigator.serviceWorker.register("../sw.js").catch(function(){}); });
+  }
+  var standalone = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  if (standalone) document.documentElement.classList.add("app");
+  var btn = document.getElementById("refresh");
+  if (btn) btn.addEventListener("click", function(){ location.reload(); });
+  // Coming back to the app after an hour away: reload so a new digest shows.
+  var shown = Date.now();
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible" && Date.now() - shown > 3600000) location.reload();
+  });
+})();
+</script>
+</body></html>

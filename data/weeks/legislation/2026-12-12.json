@@ -1,0 +1,17 @@
+{
+ "budget_hit": false,
+ "entries": [],
+ "error": null,
+ "generated": "2026-12-12",
+ "range": [
+  "2026-12-06",
+  "2026-12-12"
+ ],
+ "screened": 0,
+ "spend": {
+  "limit": 2.5,
+  "spent": 0.8259,
+  "week": "2026-W50"
+ },
+ "unscreened": 0
+}
