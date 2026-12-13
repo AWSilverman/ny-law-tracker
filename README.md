@@ -1,9 +1,9 @@
-# New York Law Tracker
+# Hear Ye! The Weekly New York Appellate Digest
 
-A personal weekly digest of:
+**Hear Ye! The Weekly New York Appellate Digest**: a personal weekly digest of:
 
-- **Appellate decisions.** New civil decisions from the Court of Appeals and all four Appellate Division departments, grouped by case type. Court of Appeals rulings, full opinions, reversals, modifications, dissents and Election Law cases get a full write-up: the takeaway, background, holding, any dissent, and a sentence quoted from the decision. Routine civil affirmances get one line each. Criminal, Family Court, Court of Claims, attorney-discipline and workers' comp/unemployment appeals are left out.
-- **Legislation.** Bills introduced or signed that affect the Court of Claims, the Supreme Court, or public protection.
+- **Appellate decisions.** Every new decision from the Court of Appeals and all four Appellate Division departments: civil, criminal, Family Court, Court of Claims, attorney discipline and agency appeals. Pages are organized by court, then by case type. Decisions that announce or change a legal standard, Court of Appeals rulings, full opinions, reversals, modifications, dissents and Election Law cases get a full write-up: the takeaway, the standard, background, holding, any dissent, and a sentence quoted from the decision. The rest get one line each.
+- **Legislation.** Every bill the Governor signs, plus every newly introduced bill that would affect the court system, sorted by topic.
 
 Every entry links to the official text: the Law Reporting Bureau's slip opinion, or the bill on nysenate.gov.
 

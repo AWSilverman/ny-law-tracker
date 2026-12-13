@@ -5,7 +5,7 @@
 site_title = "Hear Ye!"
 site_subtitle = "The Weekly New York Appellate Digest"
 # The label under the icon on your iPhone home screen (keep it under 12 characters).
-short_name = "Hear Ye"
+short_name = "Hear Ye!"
 # Identifies the tracker politely to the court and Senate servers.
 user_agent = "NY-Law-Tracker/1.0 (personal legal research)"
 # Pause between requests to the court website, in seconds.
@@ -14,7 +14,7 @@ request_delay_seconds = 1.0
 [budget]
 # Hard cap on Anthropic API spending per week (Monday through Sunday, Eastern time).
 # Before each AI call the tracker prices the worst case; if it would pass this cap, the call is not made.
-weekly_usd = 3.50
+weekly_usd = 2.50
 # Held back from decisions so legislation always gets something.
 legislation_reserve_usd = 0.40
 # When a full write-up would break the cap, try the cheaper triage model before giving up.
@@ -68,9 +68,9 @@ index_pages = []
 retry_pause_seconds = 90
 
 [courts.scope]
-# Categories left off the page entirely. Remove one to bring it back.
+# Categories left off the page entirely. Empty = every appellate decision is covered.
 # Options: criminal, family_court, court_of_claims, attorney_discipline, admin_benefits, surrogate
-exclude = ["criminal", "court_of_claims", "attorney_discipline", "admin_benefits"]
+exclude = []
 
 # Case types used to group the decisions page, in display order.
 case_types = [
@@ -95,6 +95,14 @@ case_types = [
   "Employment & Civil Rights",
   "Municipal & Land Use",
   "Other Civil",
+  "Criminal: Suppression & Search",
+  "Criminal: Trial, Evidence & Jury",
+  "Criminal: Pleas & Sentencing",
+  "Criminal: Post-Conviction, CPL 440 & SORA",
+  "Criminal: Other",
+  "Court of Claims",
+  "Workers' Compensation & Unemployment",
+  "Attorney Discipline & Admission",
 ]
 
 # A decision gets a full write-up if it is from the Court of Appeals, is a full opinion,
@@ -107,10 +115,14 @@ always_full_case_types = ["Election Law"]
 # Which events to report. Options: introduced, signed, vetoed, delivered_to_governor
 events = ["introduced", "signed"]
 
+# Every bill the Governor signs is reported. Bills newly introduced are reported only when
+# they would affect the court system (the definition under [legislation.areas] below).
+signed_all = true
+
 # Topic headings on the legislation page, in display order. Each bill gets exactly one.
 topics = [
-  "Court of Claims & Claims Against the State",
   "Courts & Judiciary",
+  "Court of Claims & Claims Against the State",
   "Civil Practice & Procedure",
   "Criminal Law & Procedure",
   "Sentencing, Corrections & Parole",
@@ -119,29 +131,35 @@ topics = [
   "Family & Children",
   "Elections",
   "Real Property & Housing",
+  "Local Government",
   "Government & Public Officers",
+  "Business, Consumers & Insurance",
+  "Labor & Employment",
+  "Health & Mental Hygiene",
+  "Education",
+  "Taxes & State Finance",
+  "Environment & Energy",
+  "Transportation & Vehicles",
   "Other",
 ]
 
-# What counts as relevant. The AI applies these definitions to each candidate bill.
+# What counts as "affecting the court system". The AI applies this to each candidate bill;
+# signed laws that meet it get a full write-up and the "Court system" tag.
 [legislation.areas]
-"Court of Claims" = "Changes to the Court of Claims Act, the Court of Claims' jurisdiction, judges, or procedure, or to claims against the State (including notice-of-claim rules, waiver of sovereign immunity, and State liability)."
-"Supreme Court" = "Changes to the jurisdiction, procedure, practice, judges, or administration of the New York State Supreme Court, or to the proceedings it hears: for example the CPLR, the Judiciary Law, Election Law article 16 proceedings, the RPAPL, Mental Hygiene Law article 81, the Domestic Relations Law's procedural provisions, and court-practice provisions of other laws."
-"Public protection" = "Public safety and criminal justice: the Penal Law, the Criminal Procedure Law, the Correction Law, and the laws governing DOCCS, the State Police, DCJS, the Division of Homeland Security and Emergency Services, the Office of Victim Services, the Commission of Correction, parole, and similar public-protection agencies."
+"Court system" = "Changes the structure, jurisdiction, procedure, practice, rules of evidence, judges, juries, staffing, funding or administration of any New York court (the Court of Appeals, the Appellate Divisions, Supreme Court, the Court of Claims, and County, Family, Surrogate's, city, district, town and village justice courts) or the rules for claims against the State. Includes the CPLR, the procedural parts of the Criminal Procedure Law and Family Court Act, the Judiciary Law, the Court of Claims Act, the uniform court acts and statutes of limitations. A change to substantive law alone, such as a new crime or a new benefit, does not count unless it also changes how courts handle cases."
 
-# Cheap first-pass screen before the AI looks. A bill passes if its law section or
-# title/summary matches any of these (case-insensitive).
+# Cheap first-pass screen for newly introduced bills, before the AI looks. A bill passes if its
+# law section or title/summary matches any of these (case-insensitive). Signed laws skip this screen.
 [legislation.prefilter]
 law_sections = [
-  "Court of Claims Act", "Judiciary Law", "Civil Practice Law and Rules", "CPLR",
-  "Correction Law", "Penal Law", "Criminal Procedure Law", "Executive Law",
-  "State Finance Law", "Election Law", "Real Property Actions and Proceedings Law",
-  "Mental Hygiene Law", "Family Court Act", "Domestic Relations Law", "Vehicle and Traffic Law",
-  "Public Officers Law", "General Municipal Law", "Court of Claims",
+  "Judiciary Law", "Civil Practice Law and Rules", "CPLR", "Court of Claims Act", "Court of Claims",
+  "Criminal Procedure Law", "Family Court Act", "Surrogate's Court Procedure Act", "Uniform Justice Court Act",
+  "Uniform City Court Act", "Uniform District Court Act", "New York City Civil Court Act",
+  "New York City Criminal Court Act", "Real Property Actions and Proceedings Law", "Domestic Relations Law",
+  "Mental Hygiene Law", "Election Law", "State Finance Law",
 ]
 keywords = [
-  "court of claims", "supreme court", "claims against the state", "civil practice",
-  "judiciary", "judge", "justice", "court", "correction", "incarcerat", "state police",
-  "criminal justice", "parole", "homeland security", "victim", "firearm", "sex offender",
-  "law enforcement", "police", "prison", "jail", "probation", "sentenc", "bail",
+  "court", "judge", "justice", "judicial", "judiciary", "jury", "juror", "trial", "appeal", "appellate",
+  "civil practice", "criminal procedure", "claims against the state", "statute of limitations",
+  "office of court administration", "unified court system", "small claims", "discovery", "evidence",
 ]
