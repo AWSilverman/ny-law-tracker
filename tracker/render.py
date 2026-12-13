@@ -40,7 +40,7 @@ SERIF = '"Iowan Old Style","Charter","Georgia",serif'
 CSS = """
 :root{--paper:#fbfaf6;--card:#fff;--ink:#1c2230;--muted:#5d6676;--faint:#8a919d;--line:#e6e2d8;--accent:#1f3a68;
 --accent-soft:#e8edf6;--navy:#1c3460;--navy-2:#14284d;--gold:#e4c47f;--gold-ink:#8a6516;--rev:#8a4b00;--rev-bg:#fbefdc;
---mod:#6b5a00;--mod-bg:#f6f0d2;--dis:#8b2331;--dis-bg:#f8e4e6;--neutral-bg:#efede7;--quote:#f4f2ec;--hdr:56px;
+--mod:#6b5a00;--mod-bg:#f6f0d2;--dis:#8b2331;--dis-bg:#f8e4e6;--neutral-bg:#efede7;--quote:#f4f2ec;--hdr:66px;
 --shadow:0 1px 2px rgba(20,30,50,.05),0 4px 14px rgba(20,30,50,.05)}
 @media (prefers-color-scheme:dark){:root{--paper:#13161c;--card:#1b1f27;--ink:#e8e6e0;--muted:#a6acb8;--faint:#7d8491;
 --line:#2b303a;--accent:#9db6e6;--accent-soft:#222b3c;--gold-ink:#e4c47f;--rev:#f1b46a;--rev-bg:#3a2a14;--mod:#e5d27a;
@@ -55,9 +55,12 @@ mark{background:rgba(228,196,127,.45);color:inherit;border-radius:3px;padding:0 
 .top{position:sticky;top:0;z-index:20;background:var(--navy);color:#f4ecd9;padding-top:env(safe-area-inset-top);box-shadow:0 1px 0 rgba(0,0,0,.12)}
 .top-inner{max-width:1080px;margin:0 auto;height:var(--hdr);padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));
 display:flex;align-items:center;gap:18px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#f7efdc;margin-right:auto;white-space:nowrap}
-.brand img{width:28px;height:28px;border-radius:7px}
-.brand span{font-family:""" + SERIF + """;font-weight:700;font-size:17.5px;letter-spacing:.2px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;margin-right:auto;white-space:nowrap}
+.brand img{width:36px;height:36px;border-radius:9px;box-shadow:0 0 0 1px rgba(228,196,127,.35)}
+.brand-text{display:flex;flex-direction:column;line-height:1}
+.brand-name{font-family:""" + SERIF + """;font-weight:700;font-size:28px;letter-spacing:-.3px;color:#fff}
+.brand-name em{font-style:normal;color:var(--gold)}
+.brand small{font-size:10.5px;font-weight:700;color:var(--gold);letter-spacing:1.4px;text-transform:uppercase;margin-top:4px}
 .topnav{display:flex;gap:2px}
 .topnav a{text-decoration:none;color:rgba(244,236,217,.74);font-size:14px;font-weight:600;padding:7px 11px;border-radius:999px}
 .topnav a:hover{color:#fff}
@@ -117,6 +120,17 @@ scroll-margin-top:calc(var(--hdr) + 70px + env(safe-area-inset-top))}
 .tag.reversed{background:var(--rev-bg);color:var(--rev)}.tag.modified{background:var(--mod-bg);color:var(--mod)}
 .tag.dissent{background:var(--dis-bg);color:var(--dis)}.tag.area{background:var(--accent-soft);color:var(--accent)}
 .tag.signed{background:var(--rev-bg);color:var(--rev)}
+.tag.std{background:#f3e3b8;color:#6e4f0c}
+@media (prefers-color-scheme:dark){.tag.std{background:#3d3218;color:var(--gold)}}
+.standards{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:14px 18px;margin-top:22px;box-shadow:var(--shadow)}
+.standards h3{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--gold-ink)}
+.standards ul{list-style:none;margin:0;padding:0}
+.standards li{padding:10px 0;border-top:1px solid var(--line)}
+.standards li:first-child{border-top:0}
+.standards li a{font-weight:700;text-decoration:none}
+.standards li span{color:var(--muted);font-size:13px;margin-left:6px}
+.standards li p{margin:4px 0 0;font-size:14.5px}
+.section-sub{color:var(--muted);font-size:14px;margin:-8px 0 14px}
 .takeaway{font-size:16.5px;font-weight:600;margin:12px 0 10px;line-height:1.5}
 dl{margin:0}dt{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700;margin-top:10px}
 dd{margin:2px 0 0}
@@ -144,6 +158,9 @@ background:radial-gradient(circle,rgba(228,196,127,.18),rgba(228,196,127,0) 70%)
 .hero-inner{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:56px max(20px,env(safe-area-inset-right)) 44px max(20px,env(safe-area-inset-left))}
 .hero .eyebrow{color:var(--gold)}
 .hero h1{color:#fff;font-size:46px;max-width:760px;margin-bottom:14px}
+.hero h1.masthead{font-size:76px;line-height:1;letter-spacing:-1px;margin:4px 0 6px}
+.hero h1.masthead em{font-style:normal;color:var(--gold)}
+.masthead-sub{font-family:""" + SERIF + """;font-size:22px;color:var(--gold);margin:0 0 18px;letter-spacing:.2px}
 .hero p.sub{font-size:18px;color:rgba(244,236,217,.82);max-width:690px;margin:0 0 26px}
 .bigsearch{display:flex;max-width:640px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .bigsearch input{flex:1;border:0;outline:none;font:inherit;font-size:16.5px;padding:10px 12px;color:#1c2230;background:transparent;min-width:0}
@@ -216,7 +233,13 @@ footer{border-top:1px solid var(--line);margin-top:20px}
 .foot-inner nav a{color:var(--muted);margin-right:14px;text-decoration:none;font-weight:600}
 @media (max-width:980px){.courts-grid{grid-template-columns:repeat(3,1fr)}.hsearch input{width:160px}}
 @media (max-width:700px){
-:root{--hdr:52px}
+:root{--hdr:64px}
+.top-inner{justify-content:center;position:relative}
+.brand{margin:0 auto}
+.brand img{width:32px;height:32px}
+.brand-name{font-size:27px}
+.brand small{font-size:9.5px;letter-spacing:1.2px}
+.refresh{position:absolute;right:max(10px,env(safe-area-inset-right))}
 .topnav,.hsearch{display:none}
 .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);
 background:color-mix(in srgb,var(--paper) 97%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
@@ -230,6 +253,8 @@ main{padding:20px 16px 36px}
 h1{font-size:29px}
 .hero-inner{padding:34px 18px 28px}
 .hero h1{font-size:33px}
+.hero h1.masthead{font-size:54px}
+.masthead-sub{font-size:18px}
 .hero p.sub{font-size:16px}
 .stats{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:24px}
 .stat b{font-size:25px}
@@ -256,8 +281,8 @@ APP_HEAD = """<meta name="viewport" content="width=device-width,initial-scale=1,
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Law Tracker">
-<meta name="description" content="Weekly summaries of New York appellate decisions and legislation.">
+<meta name="apple-mobile-web-app-title" content="{short}">
+<meta name="description" content="Every New York appellate decision each week, plus every bill the Governor signs and every proposed bill affecting the courts.">
 <link rel="manifest" href="{root}manifest.webmanifest">
 <link rel="apple-touch-icon" href="{root}icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="{root}icons/icon-192.png">"""
@@ -340,18 +365,33 @@ def svg(name: str) -> str:
     return f'<svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>'
 
 
+STANDARD_LABELS = {"new": "New standard", "changed": "Changes the standard", "clarified": "Clarifies the standard"}
+
+
+def std_status(e: dict) -> str | None:
+    """'new', 'changed' or 'clarified' when the full write-up says the decision moved the law."""
+    st = ((e.get("full") or {}).get("standard") or {}).get("status")
+    return st if st in STANDARD_LABELS else None
+
+
 def writeup_rank(e: dict, always: list[str]) -> int:
-    if e["court"] == "Court of Appeals":
+    """Order of the landing page's key decisions."""
+    st = std_status(e)
+    if st in ("new", "changed"):
         return 0
-    if e["case_type"] in always:
+    if st == "clarified":
         return 1
-    if e.get("opinion"):
+    if e["court"] == "Court of Appeals":
         return 2
     if e.get("dissent"):
         return 3
-    if e.get("disposition") == "reversed":
+    if e["case_type"] in always:
         return 4
-    return 5
+    if e.get("opinion"):
+        return 5
+    if e.get("disposition") == "reversed":
+        return 6
+    return 7
 
 
 def page(title: str, site: str, active: str, root: str, body: str, sample: bool = False,
@@ -365,16 +405,18 @@ def page(title: str, site: str, active: str, root: str, body: str, sample: bool 
               'they are not real decisions or bills.</div>') if sample else ""
     refresh = ('<button id="refresh" class="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true">'
                '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>')
+    sub = escape(SUBTITLE)
+    brand_name = (escape(site[:-1]) + "<em>!</em>") if site.endswith("!") else escape(site)
     hsearch = (f'<form class="hsearch" action="{root}search.html" role="search">{svg("search")}'
                f'<input name="q" type="search" placeholder="Search cases and bills" aria-label="Search"></form>')
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-{APP_HEAD.format(root=root)}
+{APP_HEAD.format(root=root, short=escape(SHORT_NAME))}
 <meta name="robots" content="noindex,nofollow">
-<title>{escape(title)} · {escape(site)}</title>
+<title>{escape(title)} · {escape(site)} {sub}</title>
 <style>{CSS}</style></head>
 <body><header class="top"><div class="top-inner"><a class="brand" href="{root}index.html"><img src="{root}icons/icon-192.png" alt="">
-<span>{escape(site)}</span></a><nav class="topnav">{nav}</nav>{hsearch}{refresh}</div></header>
+<span class="brand-text"><span class="brand-name">{brand_name}</span><small>{sub}</small></span></a><nav class="topnav">{nav}</nav>{hsearch}{refresh}</div></header>
 {before_main}<main class="{"wide" if wide else ""}">{banner}{body}</main>
 <footer><div class="foot-inner"><div><p><b>Summaries are written by AI from the official text and can be wrong.</b> Read the decision or bill before relying on it.</p>
 <p>Sources: NY State Law Reporting Bureau (Slip Opinion Service) · NY State Senate Open Legislation.</p></div>
@@ -388,6 +430,11 @@ def page(title: str, site: str, active: str, root: str, body: str, sample: bool 
 
 def _tags(e: dict) -> str:
     out = []
+    st = std_status(e)
+    if st:
+        out.append(f'<span class="tag std">{STANDARD_LABELS[st]}</span>')
+    elif e.get("sets_standard") and not e.get("full"):
+        out.append('<span class="tag std">May set a standard</span>')
     disp = e.get("disposition")
     if disp and disp != "other":
         out.append(f'<span class="tag {disp}">{escape(disp.capitalize())}</span>')
@@ -409,7 +456,9 @@ def _meta(e: dict, short: bool = False) -> str:
 
 def _full_card(e: dict) -> str:
     f = e["full"]
-    rows = [("Background", f.get("background")), ("Holding", f.get("holding")), ("Dissent", f.get("dissent"))]
+    std_note = (f.get("standard") or {}).get("note") if std_status(e) else ""
+    rows = [("The standard", std_note), ("Background", f.get("background")), ("Holding", f.get("holding")),
+            ("Dissent", f.get("dissent"))]
     dl = "".join(f"<dt>{k}</dt><dd>{escape(v)}</dd>" for k, v in rows if v)
     quote = ""
     if f.get("quote"):
@@ -513,7 +562,15 @@ def decisions_body(rec: dict, case_types: list[str]) -> str:
     if rec.get("budget_hit"):
         head += ('<div class="notice">The weekly cap was reached. Anything not yet sorted carries over to next week; '
                  'cases that qualified for a full write-up but missed it are marked below.</div>')
-    sections = "".join(_court_section(c, entries, case_types) for c in COURT_ORDER)
+    moved = sorted((e for e in entries if std_status(e)),
+                   key=lambda e: (["new", "changed", "clarified"].index(std_status(e)), court_rank(e["court"])))
+    box = ""
+    if moved:
+        box = ('<div class="standards"><h3>New and changed standards this week</h3><ul>' + "".join(
+            f'<li><a href="#d-{escape(e["id"])}">{escape(e["name"])}</a><span>{escape(COURT_SHORT.get(e["court"], e["court"]))} · '
+            f'{STANDARD_LABELS[std_status(e)]}</span><p>{escape((e["full"].get("standard") or {}).get("note") or e["full"].get("takeaway") or "")}</p></li>'
+            for e in moved) + '</ul></div>')
+    sections = box + "".join(_court_section(c, entries, case_types) for c in COURT_ORDER)
     others = [e for e in entries if e["court"] not in COURT_ORDER]
     if others:
         sections += _court_section_misc(others, case_types)
@@ -561,11 +618,13 @@ def legislation_body(rec: dict, areas: list[str], topics: list[str]) -> str:
         return ('<p class="eyebrow">Legislation</p><h1>Nothing yet</h1>'
                 '<div class="empty">The first weekly digest will appear here after the Saturday run.</div>')
     entries = rec.get("entries", [])
-    area_txt = ", ".join(areas[:-1]) + " or " + areas[-1] if len(areas) > 1 else "".join(areas)
     signed = sum(1 for b in entries if b["event"] == "signed")
+    proposed = sum(1 for b in entries if b["event"] != "signed")
     head = (f'<p class="eyebrow">Weekly digest · {escape(fmt_date(rec["generated"]))}</p>'
-            f'<h1>Legislation</h1><p class="meta">{len(entries)} bill{"s" if len(entries) != 1 else ""} affecting '
-            f'{escape(area_txt)}{f" · {signed} signed into law" if signed else ""} · activity {escape(fmt_range(rec.get("range")))}</p>')
+            f'<h1>Legislation</h1><p class="lead">Every bill the Governor signs, and every newly introduced bill '
+            f'that would affect the court system.</p>'
+            f'<p class="meta">{signed} signed into law · {proposed} proposed bill{"s" if proposed != 1 else ""} affecting the courts'
+            f' · activity {escape(fmt_range(rec.get("range")))}</p>')
     if rec.get("error"):
         head += f'<div class="notice">{escape(rec["error"])}</div>'
     if rec.get("unscreened"):
@@ -590,7 +649,7 @@ def legislation_body(rec: dict, areas: list[str], topics: list[str]) -> str:
         detail = f" The tracker read {checked} bill{'s' if checked != 1 else ''} with activity in that window." if checked else ""
         if ck and not checked and not ck.get("changed_feed") and not ck.get("search"):
             detail = " The Senate's legislation service reported no bill activity for these dates."
-        body += (f'<div class="empty">No bills in these areas were signed or introduced during '
+        body += (f'<div class="empty">No bills were signed, and no bills affecting the courts were introduced, during '
                  f'{escape(fmt_range(rec.get("range")))}.{escape(detail)}</div>')
     return head + body + _spend_line(rec)
 
@@ -605,14 +664,16 @@ def landing_body(dec: dict, leg: dict, config: dict, topics: list[str]) -> tuple
     full = sum(1 for e in entries if e.get("full"))
     updated = fmt_long(dec["generated"]) if dec else "after the first Saturday digest"
     stats = [(len(entries), "decisions this week"), (full, "full write-ups"),
-             (len(bills), "bills tracked this week"), (5, "courts covered")]
+             (sum(1 for b in bills if b["event"] == "signed"), "bills signed into law"),
+             (sum(1 for b in bills if b["event"] != "signed"), "proposed court bills")]
     hero = (f'<section class="hero"><div class="hero-inner"><p class="eyebrow">Updated {escape(updated)}</p>'
-            '<h1>New York appellate law, distilled every week.</h1>'
-            '<p class="sub">New civil and Family Court decisions from the Court of Appeals and all four Appellate Division '
-            'departments, plus the bills that touch the Court of Claims, the Supreme Court and public protection. '
-            'Sorted, summarized and linked to the official text.</p>'
+            f'<h1 class="masthead">{escape(SITE.rstrip("!"))}<em>!</em></h1>'
+            f'<p class="masthead-sub">{escape(SUBTITLE)}</p>'
+            '<p class="sub">Every new decision from the Court of Appeals and all four Appellate Division departments: '
+            'civil, criminal, Family Court, Court of Claims and more. Plus every bill the Governor signs and every '
+            'proposed bill that would affect the courts. Sorted, summarized and linked to the official text.</p>'
             '<form class="bigsearch" action="search.html" role="search"><input name="q" type="search" '
-            'placeholder="Search cases, statutes or bills" aria-label="Search"><button>Search</button></form>'
+            'placeholder="Search cases or bills" aria-label="Search"><button>Search</button></form>'
             '<p class="hint">Try “summary judgment”, “CPLR 3211”, “custody”, or a bill number such as “S1234”.</p>'
             '<div class="stats">' + "".join(f'<div class="stat"><b>{n}</b><span>{escape(l)}</span></div>' for n, l in stats)
             + '</div></div></section>')
@@ -631,6 +692,8 @@ def landing_body(dec: dict, leg: dict, config: dict, topics: list[str]) -> tuple
                   key=lambda e: (writeup_rank(e, always), court_rank(e["court"])))[:6]
     if keys:
         body += ('<div class="section-head"><h2>Key decisions</h2><a href="decisions.html">See all write-ups →</a></div>'
+                 '<p class="section-sub">New and changed legal standards first, then Court of Appeals rulings, dissents, '
+                 'Election Law, full opinions and reversals.</p>'
                  '<div class="key-grid">' + "".join(
                      f'<div class="key"><span class="court-pill">{escape(COURT_SHORT.get(e["court"], e["court"]))} · '
                      f'{escape(e["case_type"])}</span><a class="name" href="decisions.html#d-{escape(e["id"])}">{escape(e["name"])}</a>'
@@ -639,20 +702,22 @@ def landing_body(dec: dict, leg: dict, config: dict, topics: list[str]) -> tuple
 
     body += '<div class="section-head"><h2>Legislation</h2><a href="legislation.html">All legislation →</a></div>'
     if bills:
-        top = sorted(bills, key=lambda b: (EVENT_ORDER.index(b["event"]), b.get("event_date") or ""))[:4]
+        top = sorted(bills, key=lambda b: ("Court system" not in b.get("areas", []), EVENT_ORDER.index(b["event"]),
+                                           b.get("event_date") or ""))[:4]
         body += "".join(
             f'<div class="bill-row"><a class="no" href="legislation.html#b-{escape(bill_key(b))}">{escape(_bill_numbers(b))}</a>'
             f'<div><p>{escape(b.get("takeaway") or b.get("title") or "")}</p>'
             f'<div class="sub-meta">{escape(bill_topic(b, topics))} · {escape(b["stage"])}</div></div></div>' for b in top)
     else:
-        body += ('<div class="empty small">No bills in the tracked areas were signed or introduced this week. '
-                 'Introductions pick up when the Legislature returns in January.</div>')
+        body += ('<div class="empty small">No bills were signed, and no bills affecting the courts were introduced, '
+                 'this week. Introductions pick up when the Legislature returns in January.</div>')
 
     body += ('<div class="section-head"><h2>How it works</h2></div><div class="how">'
              '<div><b>1</b><h4>Collected every morning</h4><p>The tracker reads the Law Reporting Bureau’s decision feeds '
              'daily, and the State Senate’s legislation service each week.</p></div>'
-             '<div><b>2</b><h4>Sorted and summarized</h4><p>Each decision is filed by court and case type. Court of Appeals '
-             'rulings, opinions, reversals and dissents get a full write-up; the rest get one line.</p></div>'
+             '<div><b>2</b><h4>Sorted and summarized</h4><p>Every decision is filed by court and case type. Decisions that '
+             'announce or change a legal standard, Court of Appeals rulings, opinions, reversals and dissents get a full '
+             'write-up; the rest get one line. Signed laws and court bills are filed by topic.</p></div>'
              '<div><b>3</b><h4>Checked against the source</h4><p>Quoted holdings are matched word for word against the '
              'decision, and every entry links to the official text.</p></div></div>')
     return hero, body
@@ -734,6 +799,7 @@ def build_index(store, topics: list[str]) -> dict:
                 "y": e.get("case_type", ""), "p": e.get("disposition", ""), "w": week, "u": e["url"],
                 "s": f.get("takeaway") or e.get("one_line") or "", "h": f.get("holding") or "",
                 "a": " ".join(f.get("authorities") or []), "f": 1 if f else 0,
+                "z": STANDARD_LABELS.get(std_status(e) or "", ""),
             })
     for week in store.weeks("legislation"):
         for b in store.load_week("legislation", week).get("entries", []):
@@ -747,8 +813,16 @@ def build_index(store, topics: list[str]) -> dict:
 
 # ------------------------------------------------------------- writing
 
+SITE, SUBTITLE, SHORT_NAME = "Hear Ye!", "The Weekly New York Appellate Digest", "Hear Ye!"
+
+
 def write_site(store, config: dict, sample: bool = False) -> list[str]:
-    site = config["general"]["site_title"]
+    global SITE, SUBTITLE, SHORT_NAME
+    g = config["general"]
+    SITE = g.get("site_title", SITE)
+    SUBTITLE = g.get("site_subtitle", "")
+    SHORT_NAME = g.get("short_name", SITE)
+    site = SITE
     case_types = config["courts"]["scope"]["case_types"]
     areas = list(config["legislation"]["areas"].keys())
     topics = config["legislation"].get("topics") or ["Other"]
@@ -769,7 +843,8 @@ def write_site(store, config: dict, sample: bool = False) -> list[str]:
         shutil.copyfile(static / name, docs / name)
         written.append(name)
     manifest = {
-        "name": site, "short_name": "Law Tracker", "description": "Weekly NY appellate decisions and legislation",
+        "name": f"{site} {SUBTITLE}", "short_name": SHORT_NAME,
+        "description": "Every New York appellate decision each week, plus signed laws and proposed bills affecting the courts",
         "start_url": "./index.html", "scope": "./", "display": "standalone", "orientation": "portrait",
         "background_color": "#fbfaf6", "theme_color": "#1c3460",
         "icons": [

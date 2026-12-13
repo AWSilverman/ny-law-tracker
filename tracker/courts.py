@@ -280,6 +280,7 @@ def collect(config: dict, store, today: dt.date, log=print) -> dict:
 def is_full_writeup(tri: dict, court: str, config: dict) -> bool:
     return (
         court.startswith("Court of Appeals")
+        or tri.get("sets_standard")
         or tri["is_full_opinion"]
         or tri["has_dissent"]
         or tri["disposition"] in ("reversed", "modified")
@@ -299,15 +300,17 @@ def writeup_priority(e: dict, config: dict) -> int:
     """Lower runs first when the weekly budget is tight."""
     if e["court"].startswith("Court of Appeals"):
         return 0
-    if e["case_type"] in config["courts"]["scope"].get("always_full_case_types", []):
+    if e.get("sets_standard"):
         return 1
-    if e["opinion"]:
+    if e["case_type"] in config["courts"]["scope"].get("always_full_case_types", []):
         return 2
-    if e["dissent"]:
+    if e["opinion"]:
         return 3
-    if e["disposition"] == "reversed":
+    if e["dissent"]:
         return 4
-    return 5  # modified
+    if e["disposition"] == "reversed":
+        return 5
+    return 6  # modified
 
 
 def digest(config: dict, store, ai, today: dt.date, log=print) -> dict:
@@ -358,7 +361,7 @@ def digest(config: dict, store, ai, today: dt.date, log=print) -> dict:
             log(f"  triage failed for {item['id']}: {e}")
             if not last_chance:
                 return "ai"
-            if re.match(r"People (?:v|ex rel)\b", name):
+            if "criminal" in exclude and re.match(r"People (?:v|ex rel)\b", name):
                 excluded["criminal"] = excluded.get("criminal", 0) + 1   # titled as a criminal case
                 return "done"
             entries.append({
@@ -377,7 +380,7 @@ def digest(config: dict, store, ai, today: dt.date, log=print) -> dict:
             "court": item["court"], "decided": decided, "docket": item.get("docket", ""),
             "category": tri["category"], "case_type": tri["case_type"], "disposition": tri["disposition"],
             "opinion": tri["is_full_opinion"], "dissent": tri["has_dissent"], "one_line": tri["one_line"],
-            "full": None, "skipped_for_budget": False,
+            "sets_standard": bool(tri.get("sets_standard")), "full": None, "skipped_for_budget": False,
         }
         if is_full_writeup(tri, item["court"], config):
             texts[item["id"]] = text

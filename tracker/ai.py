@@ -11,6 +11,21 @@ DECISION_CATEGORIES = [
     "attorney_discipline", "admin_benefits", "surrogate", "other",
 ]
 DISPOSITIONS = ["affirmed", "reversed", "modified", "dismissed", "other"]
+STANDARD_STATUSES = ["new", "changed", "clarified", "applied"]
+# Phrases courts use when they make or move a rule; counted in the full text and passed to triage,
+# which otherwise sees only the beginning and end of a long opinion.
+SIGNAL_PATTERNS = {
+    "first impression": r"first impression",
+    "we now hold": r"\bwe (?:now )?hold\b",
+    "overrule": r"\boverrul",
+    "decline to follow": r"declin\w* to follow",
+    "no longer be followed": r"no longer (?:be )?follow",
+    "conflict/split among Departments": r"(?:conflict|split) (?:among|between) the (?:Departments|Appellate Divisions)",
+    "we adopt": r"\bwe adopt\b",
+    "clarify": r"\b(?:to|we) clarify\b",
+    "abrogated": r"\babrogat",
+    "as amended": r"\bas amended\b",
+}
 
 TRIAGE_SYSTEM = (
     "You sort New York appellate decisions for a trial judge's weekly reading list. "
@@ -20,6 +35,7 @@ TRIAGE_SYSTEM = (
 TRIAGE_PROMPT = """Decision: {title}
 Court: {court}
 Hint: the word "dissent" appears {dissent_hits} time(s) in the full text, which runs about {words} words.
+Phrases found in the full text that often signal a new or changed rule: {signals}
 
 Allowed values
 category: civil | criminal | family_court | court_of_claims | attorney_discipline | admin_benefits | surrogate | other
@@ -35,9 +51,10 @@ case_type: one of {case_types}
 disposition: affirmed | reversed | modified | dismissed | other
 is_full_opinion: true for a signed opinion of the court, false for an unsigned memorandum or decision and order
 has_dissent: true only if a member of this court dissents in this case (ignore dissents quoted from other cases)
+sets_standard: true only if this court announces, adopts, overrules, modifies or departs from a legal rule, test or standard; decides an issue of first impression; resolves a conflict among the Departments; or construes a statute or amendment for the first time. Applying settled law to new facts is false.
 
 Reply with:
-{{"category": "...", "case_type": "...", "disposition": "...", "is_full_opinion": false, "has_dissent": false, "one_line": "At most 30 words: what the court decided and why. Plain English, no citations."}}
+{{"category": "...", "case_type": "...", "disposition": "...", "is_full_opinion": false, "has_dissent": false, "sets_standard": false, "one_line": "At most 30 words: what the court decided and why. Plain English, no citations."}}
 
 <decision>
 {text}
@@ -58,8 +75,10 @@ Reply with:
  "holding": "One or two sentences: what the court held and what it did with the order or judgment below.",
  "quote": "The single sentence from the decision that best states its holding, copied exactly, character for character.",
  "dissent": "One sentence on the dissent's position, or null if there is no dissent.",
- "authorities": ["Up to four statutes or rules the decision turns on, written as the decision cites them. Empty list if none."]
+ "authorities": ["Up to four statutes or rules the decision turns on, written as the decision cites them. Empty list if none."],
+ "standard": {{"status": "new | changed | clarified | applied", "note": "One sentence stating the rule as the court announced it, or how it changed the earlier rule. Empty if status is applied."}}
 }}
+For standard.status use: new = a rule, test or standard this court announces for the first time, including issues of first impression; changed = the court overrules, modifies, departs from or resolves a conflict over an existing rule; clarified = the court restates or refines an existing rule in a way that settles an open question; applied = settled law applied to these facts.
 
 <decision>
 {text}
@@ -166,8 +185,9 @@ class AI:
 
     # -- decisions --
     def triage_decision(self, title: str, court: str, text: str, model: str | None = None) -> dict:
+        found = [name for name, pat in SIGNAL_PATTERNS.items() if re.search(pat, text, re.I)]
         prompt = TRIAGE_PROMPT.format(
-            title=title, court=court, text=head_tail(text),
+            title=title, court=court, text=head_tail(text), signals=", ".join(found) or "none",
             dissent_hits=len(re.findall(r"\bdissent", text, re.I)),
             words=len(text.split()), case_types=" | ".join(self.case_types),
         )
@@ -180,6 +200,7 @@ class AI:
         if out.get("disposition") not in DISPOSITIONS:
             out["disposition"] = "other"
         out["is_full_opinion"] = bool(out.get("is_full_opinion"))
+        out["sets_standard"] = bool(out.get("sets_standard"))
         out["has_dissent"] = bool(out.get("has_dissent"))
         out["one_line"] = str(out.get("one_line") or "").strip()
         return out
@@ -196,6 +217,9 @@ class AI:
             out["quote"] = None
         auths = out.get("authorities") or []
         out["authorities"] = [a for a in auths if isinstance(a, str)][:4]
+        std = out.get("standard") if isinstance(out.get("standard"), dict) else {}
+        status = std.get("status") if std.get("status") in STANDARD_STATUSES else "applied"
+        out["standard"] = {"status": status, "note": (std.get("note") or "").strip() if status != "applied" else ""}
         return out
 
     # -- legislation --
@@ -216,7 +240,7 @@ class AI:
             out["relevant"] = False
         return out
 
-    def summarize_bill(self, bill: dict, stage: str, full_text_tail: str | None) -> dict:
+    def summarize_bill(self, bill: dict, stage: str, full_text_tail: str | None, model: str | None = None) -> dict:
         if full_text_tail:
             text_block = f"\nEnd of the bill text:\n<text>\n{full_text_tail}\n</text>\n"
             effective_instruction = '"The effective-date clause, copied exactly from the bill text, or null if not shown."'
@@ -229,7 +253,7 @@ class AI:
             **{k: bill.get(k) or "" for k in (
                 "print_no", "session", "title", "act_clause", "law_section", "law_code", "sponsor", "summary")},
         )
-        out, used = self._ask(self.models["summary"], BILL_SUMMARY_SYSTEM, prompt, 700,
+        out, used = self._ask(model or self.models["summary"], BILL_SUMMARY_SYSTEM, prompt, 700,
                               fallback=self.models["triage"])
         out["model"] = used
         out["economy"] = used != self.models["summary"]

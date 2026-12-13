@@ -1,5 +1,5 @@
-"""New York bills from the State Senate's Open Legislation API: what was introduced or signed this week
-that touches the Court of Claims, the Supreme Court, or public protection."""
+"""New York bills from the State Senate's Open Legislation API: every bill the Governor signed this week,
+and every newly introduced bill that would affect the court system."""
 from __future__ import annotations
 
 import datetime as dt
@@ -203,8 +203,10 @@ def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print
                if f"{b['print_no']}-{b['session']}:{e['kind']}" not in reported]
         if evs:
             checked["with_events"] += 1
-        if evs and prefilter(b, config):
-            candidates.append((b, sorted(evs, key=lambda e: EVENT_ORDER.index(e["kind"]))[0]))
+            first = sorted(evs, key=lambda e: EVENT_ORDER.index(e["kind"]))[0]
+            signed_all = leg.get("signed_all") and first["kind"] == "signed"
+            if signed_all or prefilter(b, config):
+                candidates.append((b, first))
     checked["candidates"] = len(candidates)
     record["screened"] = len(candidates)
     log(f"legislation: {len(candidates)} candidate(s) after the keyword screen")
@@ -235,7 +237,8 @@ def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print
         except net.AIError as e:
             log(f"  screen failed for {b['print_no']}: {e}")
             continue
-        if not tri["relevant"]:
+        court = tri["relevant"]
+        if not court and not (ev["kind"] == "signed" and leg.get("signed_all")):
             continue
         tail = None
         if ev["kind"] == "signed":
@@ -246,7 +249,8 @@ def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print
                 pass
         stage = _stage(ev)
         try:
-            summ = ai.summarize_bill(b, stage, tail)
+            # Court-system bills get the stronger model; other signed laws a shorter, cheaper write-up.
+            summ = ai.summarize_bill(b, stage, tail, model=None if court else config["models"]["triage"])
         except BudgetExceeded as e:
             log(f"  {e}; showing the official summary for {b['print_no']}")
             budget_hit = True
