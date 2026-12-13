@@ -47,11 +47,11 @@
     (data.d || []).forEach(function (r) {
       docs.push({
         kind: "d", court: r.c, date: r.t, full: r.f,
-        name: norm(r.n), facet: norm([courts[r.c] || "", r.y, r.a].join(" ")), rest: norm([r.p, r.s, r.h, r.i].join(" ")),
+        name: norm(r.n), facet: norm([courts[r.c] || "", r.y, r.a, r.z || ""].join(" ")), rest: norm([r.p, r.s, r.h, r.i].join(" ")),
         html: function (tokens) {
           var meta = [courts[r.c] || "", fmtDate(r.t), r.y, r.p && r.p !== "other" ? r.p[0].toUpperCase() + r.p.slice(1) : ""]
             .filter(Boolean).map(esc).join(" · ");
-          return '<div class="result"><div class="kind">Decision' + (r.f ? " · full write-up" : "") + '</div>' +
+          return '<div class="result"><div class="kind">Decision' + (r.f ? " · full write-up" : "") + (r.z ? " · " + esc(r.z) : "") + '</div>' +
             '<a class="name" href="decisions/' + r.w + '.html#d-' + encodeURIComponent(r.i) + '">' + mark(r.n, tokens) + '</a>' +
             '<div class="sub-meta">' + meta + '</div>' +
             (r.s ? "<p>" + mark(cut(r.s, 280), tokens) + "</p>" : "") +
