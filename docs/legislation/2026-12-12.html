@@ -5,17 +5,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Law Tracker">
-<meta name="description" content="Weekly summaries of New York appellate decisions and legislation.">
+<meta name="apple-mobile-web-app-title" content="Hear Ye!">
+<meta name="description" content="Every New York appellate decision each week, plus every bill the Governor signs and every proposed bill affecting the courts.">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="../icons/icon-192.png">
 <meta name="robots" content="noindex,nofollow">
-<title>Legislation, week of Dec 12, 2026 · Hear Ye!</title>
+<title>Legislation, week of Dec 12, 2026 · Hear Ye! The Weekly New York Appellate Digest</title>
 <style>
 :root{--paper:#fbfaf6;--card:#fff;--ink:#1c2230;--muted:#5d6676;--faint:#8a919d;--line:#e6e2d8;--accent:#1f3a68;
 --accent-soft:#e8edf6;--navy:#1c3460;--navy-2:#14284d;--gold:#e4c47f;--gold-ink:#8a6516;--rev:#8a4b00;--rev-bg:#fbefdc;
---mod:#6b5a00;--mod-bg:#f6f0d2;--dis:#8b2331;--dis-bg:#f8e4e6;--neutral-bg:#efede7;--quote:#f4f2ec;--hdr:56px;
+--mod:#6b5a00;--mod-bg:#f6f0d2;--dis:#8b2331;--dis-bg:#f8e4e6;--neutral-bg:#efede7;--quote:#f4f2ec;--hdr:66px;
 --shadow:0 1px 2px rgba(20,30,50,.05),0 4px 14px rgba(20,30,50,.05)}
 @media (prefers-color-scheme:dark){:root{--paper:#13161c;--card:#1b1f27;--ink:#e8e6e0;--muted:#a6acb8;--faint:#7d8491;
 --line:#2b303a;--accent:#9db6e6;--accent-soft:#222b3c;--gold-ink:#e4c47f;--rev:#f1b46a;--rev-bg:#3a2a14;--mod:#e5d27a;
@@ -30,9 +30,12 @@ mark{background:rgba(228,196,127,.45);color:inherit;border-radius:3px;padding:0 
 .top{position:sticky;top:0;z-index:20;background:var(--navy);color:#f4ecd9;padding-top:env(safe-area-inset-top);box-shadow:0 1px 0 rgba(0,0,0,.12)}
 .top-inner{max-width:1080px;margin:0 auto;height:var(--hdr);padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));
 display:flex;align-items:center;gap:18px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#f7efdc;margin-right:auto;white-space:nowrap}
-.brand img{width:28px;height:28px;border-radius:7px}
-.brand span{font-family:"Iowan Old Style","Charter","Georgia",serif;font-weight:700;font-size:17.5px;letter-spacing:.2px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;margin-right:auto;white-space:nowrap}
+.brand img{width:36px;height:36px;border-radius:9px;box-shadow:0 0 0 1px rgba(228,196,127,.35)}
+.brand-text{display:flex;flex-direction:column;line-height:1}
+.brand-name{font-family:"Iowan Old Style","Charter","Georgia",serif;font-weight:700;font-size:28px;letter-spacing:-.3px;color:#fff}
+.brand-name em{font-style:normal;color:var(--gold)}
+.brand small{font-size:10.5px;font-weight:700;color:var(--gold);letter-spacing:1.4px;text-transform:uppercase;margin-top:4px}
 .topnav{display:flex;gap:2px}
 .topnav a{text-decoration:none;color:rgba(244,236,217,.74);font-size:14px;font-weight:600;padding:7px 11px;border-radius:999px}
 .topnav a:hover{color:#fff}
@@ -92,6 +95,17 @@ scroll-margin-top:calc(var(--hdr) + 70px + env(safe-area-inset-top))}
 .tag.reversed{background:var(--rev-bg);color:var(--rev)}.tag.modified{background:var(--mod-bg);color:var(--mod)}
 .tag.dissent{background:var(--dis-bg);color:var(--dis)}.tag.area{background:var(--accent-soft);color:var(--accent)}
 .tag.signed{background:var(--rev-bg);color:var(--rev)}
+.tag.std{background:#f3e3b8;color:#6e4f0c}
+@media (prefers-color-scheme:dark){.tag.std{background:#3d3218;color:var(--gold)}}
+.standards{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:14px 18px;margin-top:22px;box-shadow:var(--shadow)}
+.standards h3{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--gold-ink)}
+.standards ul{list-style:none;margin:0;padding:0}
+.standards li{padding:10px 0;border-top:1px solid var(--line)}
+.standards li:first-child{border-top:0}
+.standards li a{font-weight:700;text-decoration:none}
+.standards li span{color:var(--muted);font-size:13px;margin-left:6px}
+.standards li p{margin:4px 0 0;font-size:14.5px}
+.section-sub{color:var(--muted);font-size:14px;margin:-8px 0 14px}
 .takeaway{font-size:16.5px;font-weight:600;margin:12px 0 10px;line-height:1.5}
 dl{margin:0}dt{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700;margin-top:10px}
 dd{margin:2px 0 0}
@@ -119,6 +133,9 @@ background:radial-gradient(circle,rgba(228,196,127,.18),rgba(228,196,127,0) 70%)
 .hero-inner{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:56px max(20px,env(safe-area-inset-right)) 44px max(20px,env(safe-area-inset-left))}
 .hero .eyebrow{color:var(--gold)}
 .hero h1{color:#fff;font-size:46px;max-width:760px;margin-bottom:14px}
+.hero h1.masthead{font-size:76px;line-height:1;letter-spacing:-1px;margin:4px 0 6px}
+.hero h1.masthead em{font-style:normal;color:var(--gold)}
+.masthead-sub{font-family:"Iowan Old Style","Charter","Georgia",serif;font-size:22px;color:var(--gold);margin:0 0 18px;letter-spacing:.2px}
 .hero p.sub{font-size:18px;color:rgba(244,236,217,.82);max-width:690px;margin:0 0 26px}
 .bigsearch{display:flex;max-width:640px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .bigsearch input{flex:1;border:0;outline:none;font:inherit;font-size:16.5px;padding:10px 12px;color:#1c2230;background:transparent;min-width:0}
@@ -191,7 +208,13 @@ footer{border-top:1px solid var(--line);margin-top:20px}
 .foot-inner nav a{color:var(--muted);margin-right:14px;text-decoration:none;font-weight:600}
 @media (max-width:980px){.courts-grid{grid-template-columns:repeat(3,1fr)}.hsearch input{width:160px}}
 @media (max-width:700px){
-:root{--hdr:52px}
+:root{--hdr:64px}
+.top-inner{justify-content:center;position:relative}
+.brand{margin:0 auto}
+.brand img{width:32px;height:32px}
+.brand-name{font-size:27px}
+.brand small{font-size:9.5px;letter-spacing:1.2px}
+.refresh{position:absolute;right:max(10px,env(safe-area-inset-right))}
 .topnav,.hsearch{display:none}
 .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);
 background:color-mix(in srgb,var(--paper) 97%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
@@ -205,6 +228,8 @@ main{padding:20px 16px 36px}
 h1{font-size:29px}
 .hero-inner{padding:34px 18px 28px}
 .hero h1{font-size:33px}
+.hero h1.masthead{font-size:54px}
+.masthead-sub{font-size:18px}
 .hero p.sub{font-size:16px}
 .stats{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:24px}
 .stat b{font-size:25px}
@@ -215,8 +240,8 @@ h1{font-size:29px}
 }
 </style></head>
 <body><header class="top"><div class="top-inner"><a class="brand" href="../index.html"><img src="../icons/icon-192.png" alt="">
-<span>Hear Ye!</span></a><nav class="topnav"><a href="../index.html" class="">Home</a><a href="../decisions.html" class="">Decisions</a><a href="../legislation.html" class="on">Legislation</a><a href="../archive.html" class="">Archive</a></nav><form class="hsearch" action="../search.html" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input name="q" type="search" placeholder="Search cases and bills" aria-label="Search"></form><button id="refresh" class="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div></header>
-<main class=""><p class="eyebrow">Weekly digest · Dec 12, 2026</p><h1>Legislation</h1><p class="meta">0 bills affecting Court of Claims, Supreme Court or Public protection · activity Dec 6 – Dec 12, 2026</p><div class="empty">No bills in these areas were signed or introduced during Dec 6 – Dec 12, 2026.</div><p class="flag">AI cost this week: $0.83 of the $2.50 weekly cap.</p></main>
+<span class="brand-text"><span class="brand-name">Hear Ye<em>!</em></span><small>The Weekly New York Appellate Digest</small></span></a><nav class="topnav"><a href="../index.html" class="">Home</a><a href="../decisions.html" class="">Decisions</a><a href="../legislation.html" class="on">Legislation</a><a href="../archive.html" class="">Archive</a></nav><form class="hsearch" action="../search.html" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input name="q" type="search" placeholder="Search cases and bills" aria-label="Search"></form><button id="refresh" class="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div></header>
+<main class=""><p class="eyebrow">Weekly digest · Dec 12, 2026</p><h1>Legislation</h1><p class="lead">Every bill the Governor signs, and every newly introduced bill that would affect the court system.</p><p class="meta">0 signed into law · 0 proposed bills affecting the courts · activity Dec 6 – Dec 12, 2026</p><div class="empty">No bills were signed, and no bills affecting the courts were introduced, during Dec 6 – Dec 12, 2026.</div><p class="flag">AI cost this week: $0.83 of the $2.50 weekly cap.</p></main>
 <footer><div class="foot-inner"><div><p><b>Summaries are written by AI from the official text and can be wrong.</b> Read the decision or bill before relying on it.</p>
 <p>Sources: NY State Law Reporting Bureau (Slip Opinion Service) · NY State Senate Open Legislation.</p></div>
 <nav><a href="../decisions.html">Decisions</a><a href="../legislation.html">Legislation</a><a href="../archive.html">Archive</a><a href="../search.html">Search</a></nav></div></footer>

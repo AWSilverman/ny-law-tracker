@@ -1,7 +1,7 @@
 {
- "name": "Hear Ye!",
- "short_name": "Law Tracker",
- "description": "Weekly NY appellate decisions and legislation",
+ "name": "Hear Ye! The Weekly New York Appellate Digest",
+ "short_name": "Hear Ye!",
+ "description": "Every New York appellate decision each week, plus signed laws and proposed bills affecting the courts",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
