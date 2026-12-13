@@ -2,7 +2,10 @@
 # Edit freely on GitHub (open this file, tap the pencil). Changes apply on the next run.
 
 [general]
-site_title = "New York Law Tracker"
+site_title = "Hear Ye!"
+site_subtitle = "The Weekly New York Appellate Digest"
+# The label under the icon on your iPhone home screen (keep it under 12 characters).
+short_name = "Hear Ye"
 # Identifies the tracker politely to the court and Senate servers.
 user_agent = "NY-Law-Tracker/1.0 (personal legal research)"
 # Pause between requests to the court website, in seconds.

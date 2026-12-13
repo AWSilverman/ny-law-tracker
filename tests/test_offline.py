@@ -106,7 +106,8 @@ class FakeAI:
         rev = "reversed" in text
         return {"category": cat, "case_type": "Real Property & Foreclosure" if "foreclosure" in text else "Torts & Personal Injury",
                 "disposition": "reversed" if rev else "affirmed", "is_full_opinion": False,
-                "has_dissent": "dissents" in text, "one_line": f"One-line summary of {title}."}
+                "has_dissent": "dissents" in text, "sets_standard": False,
+                "one_line": f"One-line summary of {title}."}
 
     def summarize_decision(self, title, court, text):
         quote = "A defendant moving for summary judgment on a notice-based claim must establish that it neither created nor had notice of the condition."
@@ -114,7 +115,9 @@ class FakeAI:
         return {"takeaway": "Movant must show lack of notice.", "background": "Slip and fall.",
                 "holding": "Reversed.", "quote": quote if "Sample" in title else bad,
                 "quote_verified": ai_mod.appears_in(quote if "Sample" in title else bad, text),
-                "dissent": "Would affirm.", "authorities": ["CPLR 3212 (b)"]}
+                "dissent": "Would affirm.", "authorities": ["CPLR 3212 (b)"],
+                "standard": {"status": "new" if "Sample" in title else "applied",
+                             "note": "Movants must show lack of notice." if "Sample" in title else ""}}
 
     def triage_bill(self, bill):
         rel = "court of claims" in (bill["title"] + bill["law_section"]).lower()
@@ -273,6 +276,38 @@ class OfflineTests(unittest.TestCase):
         self.assertEqual(rec["excluded"].get("criminal"), 1)
         self.assertEqual(rec["carried_over"], 0)
 
+    def test_new_standard_gets_full_writeup_even_when_affirmed(self):
+        class Flags(FakeAI):
+            def triage_decision(self, title, court, text, model=None):
+                out = super().triage_decision(title, court, text, model)
+                out["sets_standard"] = "Demo Bank" in title
+                return out
+        courts.collect(CONFIG, self.store, self.today, log=lambda *_: None)
+        rec = courts.digest(CONFIG, self.store, Flags(), self.today, log=lambda *_: None)
+        demo = next(e for e in rec["entries"] if e["name"].startswith("Demo Bank"))
+        self.assertEqual(demo["disposition"], "affirmed")
+        self.assertTrue(demo["sets_standard"])
+        self.assertIsNotNone(demo["full"])
+
+    def test_signals_reach_triage_prompt(self):
+        from tracker.budget import Budget
+        seen = {}
+        def capture(model, system, prompt, *, api_key, max_tokens=1500, retries=5):
+            seen["prompt"] = prompt
+            return json.dumps({"category": "civil", "case_type": "Other Civil", "disposition": "affirmed",
+                               "is_full_opinion": False, "has_dissent": False, "sets_standard": True,
+                               "one_line": "x"}), {"input_tokens": 10, "output_tokens": 10}
+        orig = net.claude
+        net.claude = capture
+        try:
+            bot = ai_mod.AI(CONFIG, "k", Budget(CONFIG, self.store, self.today))
+            out = bot.triage_decision("A v B", "App. Div., 3d Dept.", "This is an issue of first impression. We now hold that X.")
+        finally:
+            net.claude = orig
+        self.assertTrue(out["sets_standard"])
+        self.assertIn("first impression", seen["prompt"])
+        self.assertIn("we now hold", seen["prompt"])
+
     def test_quote_check(self):
         text = "The court held that a party must show notice. Other words follow."
         self.assertTrue(ai_mod.appears_in("the court held that a party   must show notice.", text))
@@ -305,7 +340,9 @@ class OfflineTests(unittest.TestCase):
                       "search.js", "search-index.json", "sw.js", "manifest.webmanifest"):
             self.assertIn(page_, written)
         home = (docs / "index.html").read_text()
-        self.assertIn("New York appellate law, distilled every week.", home)
+        self.assertIn('class="masthead">Hear Ye<em>!</em>', home)
+        self.assertIn("The Weekly New York Appellate Digest", home)
+        self.assertIn("New standard", home)                                    # standard badge on key decisions
         self.assertIn('href="decisions.html#court-of-appeals"', home)
         self.assertIn('href="decisions.html#third-department"', home)
         self.assertIn("Sample Realty LLC v Example Corp.", home)           # key decision on the landing page
@@ -316,6 +353,8 @@ class OfflineTests(unittest.TestCase):
         self.assertEqual(order, sorted(order))                              # courts in order
         self.assertIn('class="jumpbar"', dec)
         self.assertIn('id="d-2026_07001"', dec)
+        self.assertIn("New and changed standards this week", dec)
+        self.assertIn("Movants must show lack of notice.", dec)
         self.assertIn('id="third-department-torts-personal-injury"', dec)      # case-type anchor inside a court
         self.assertIn("2026 NY Slip Op 07001", dec)
         self.assertIn("Reversed", dec)
@@ -334,6 +373,7 @@ class OfflineTests(unittest.TestCase):
         self.assertIn("S100-2025", {r["k"] for r in idx["b"]})
         manifest = json.loads((docs / "manifest.webmanifest").read_text())
         self.assertEqual(manifest["display"], "standalone")
+        self.assertEqual(manifest["short_name"], "Hear Ye")
         for icon in manifest["icons"]:
             self.assertTrue((docs / icon["src"]).exists(), icon["src"])
         self.assertIn('rel="apple-touch-icon" href="icons/apple-touch-icon.png"', home)
