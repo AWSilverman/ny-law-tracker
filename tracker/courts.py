@@ -330,8 +330,11 @@ def digest(config: dict, store, ai, today: dt.date, log=print) -> dict:
     budget_hit = False
 
     # Pass 1: read and sort every decision.
-    def sort_one(item) -> str:
-        """Returns 'done', 'fetch', 'ai' (AI call failed; worth retrying) or 'budget'."""
+    def sort_one(item, last_chance: bool = False) -> str:
+        """Returns 'done', 'fetch', 'ai' (AI call failed; worth retrying) or 'budget'.
+
+        On the last chance the stronger model is tried; if that fails too, the decision is still
+        listed (with its link, marked "not summarized") instead of disappearing."""
         nonlocal budget_hit
         try:
             page = net.get_text(item["url"], user_agent=ua)
@@ -345,14 +348,27 @@ def digest(config: dict, store, ai, today: dt.date, log=print) -> dict:
         name = item.get("title") or re.sub(r"\s*\(\d{4} NY Slip Op \d+\)\s*$", "", title) or slip_cite(item["id"])
         decided = item.get("date") or _decided_date(text) or item["collected"]
         try:
-            tri = ai.triage_decision(name, item["court"], text)
+            tri = ai.triage_decision(name, item["court"], text,
+                                     model=config["models"]["summary"] if last_chance else None)
         except BudgetExceeded as e:
             log(f"  {e}; the rest carry over to next week")
             budget_hit = True
             return "budget"
         except net.AIError as e:
             log(f"  triage failed for {item['id']}: {e}")
-            return "ai"
+            if not last_chance:
+                return "ai"
+            if re.match(r"People (?:v|ex rel)\b", name):
+                excluded["criminal"] = excluded.get("criminal", 0) + 1   # titled as a criminal case
+                return "done"
+            entries.append({
+                "id": item["id"], "cite": slip_cite(item["id"]), "url": item["url"], "name": name,
+                "court": item["court"], "decided": decided, "docket": item.get("docket", ""),
+                "category": "unsorted", "case_type": "Not summarized", "disposition": "other",
+                "opinion": False, "dissent": False, "one_line": "", "full": None,
+                "skipped_for_budget": False, "error": str(e)[:300],
+            })
+            return "done"
         if tri["category"] in exclude:
             excluded[tri["category"]] = excluded.get(tri["category"], 0) + 1
             return "done"
@@ -386,7 +402,7 @@ def digest(config: dict, store, ai, today: dt.date, log=print) -> dict:
         log(f"  retrying {len(retry)} decision(s) after a pause")
         time.sleep(float(c.get("retry_pause_seconds", 90)))
         for item in retry:
-            if budget_hit or sort_one(item) in ("ai", "budget"):
+            if budget_hit or sort_one(item, last_chance=True) == "budget":
                 keep.append(item)
     else:
         keep.extend(retry)

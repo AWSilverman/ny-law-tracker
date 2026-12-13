@@ -110,6 +110,42 @@ def changed_bills(key: str, ua: str, since: str, until: str, cap: int, log) -> l
     return list(ids)[:cap]
 
 
+def searched_bills(key: str, ua: str, start: str, end: str, events: list[str], cap: int, log) -> list[tuple[str, int]]:
+    """Second route to this week's bills: ask the search index directly for bills signed, vetoed
+    or first published in the window, in case the change feed comes back short."""
+    terms = []
+    if "signed" in events:
+        terms.append(f"signed:true AND status.actionDate:[{start} TO {end}]")
+    if "vetoed" in events:
+        terms.append(f"status.statusType:VETOED AND status.actionDate:[{start} TO {end}]")
+    if "delivered_to_governor" in events:
+        terms.append(f"status.statusType:DELIVERED_TO_GOV AND status.actionDate:[{start} TO {end}]")
+    if "introduced" in events:
+        terms.append(f"publishedDateTime:[{start} TO {end}]")
+    ids: dict[tuple[str, int], None] = {}
+    for term in terms:
+        offset = 1
+        while len(ids) < cap:
+            try:
+                resp = net.openleg("/bills/search", key=key, user_agent=ua, term=term,
+                                   idsOnly="true", limit=1000, offset=offset)
+            except net.FetchError as e:
+                log(f"  search failed for '{term}': {e}")
+                break
+            items = _items(resp.get("result") or {})
+            for it in items:
+                ident = it.get("result") if isinstance(it.get("result"), dict) else it
+                bp, sess = ident.get("basePrintNo"), ident.get("session")
+                if bp and sess:
+                    ids[(bp, int(sess))] = None
+            end_i, total = resp.get("offsetEnd") or 0, resp.get("total") or 0
+            if not items or end_i >= total:
+                break
+            offset = end_i + 1
+    log(f"legislation: {len(ids)} bill(s) found by search for {start} to {end}")
+    return list(ids)[:cap]
+
+
 def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print) -> dict:
     g, leg = config["general"], config["legislation"]
     ua = g["user_agent"]
@@ -123,10 +159,26 @@ def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print
         return record
 
     reported: dict = store.load("bills_reported.json", {})
+    cap = int(config["models"]["max_bills_per_digest"])
+    checked = {"changed_feed": 0, "search": 0, "bills_read": 0, "read_errors": 0, "first_error": None,
+               "with_events": 0, "candidates": 0}
+    record["checked"] = checked
+    ids: dict[tuple[str, int], None] = {}
+    feed_error = None
     try:
-        ids = changed_bills(key, ua, since, until, int(config["models"]["max_bills_per_digest"]), log)
+        for i in changed_bills(key, ua, since, until, cap, log):
+            ids[i] = None
+        checked["changed_feed"] = len(ids)
     except net.FetchError as e:
-        record["error"] = f"Could not reach the Open Legislation API: {e}"
+        feed_error = str(e)
+        log(f"  change feed failed: {e}")
+    found = searched_bills(key, ua, since[:10], until[:10], leg["events"], cap, log)
+    checked["search"] = len(found)
+    for i in found:
+        ids[i] = None
+    if not ids and feed_error:
+        record["error"] = f"Could not reach the Open Legislation API: {feed_error}"
+        checked["first_error"] = feed_error[:300]
         return record
 
     def fetch(ident):
@@ -137,17 +189,23 @@ def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print
             return flatten_bill(resp.get("result") or {})
         except net.FetchError as e:
             log(f"  could not fetch {bp}-{sess}: {e}")
+            checked["read_errors"] += 1
+            checked["first_error"] = checked["first_error"] or str(e)[:300]
             return None
 
     with ThreadPoolExecutor(max_workers=3) as pool:
-        bills = [b for b in pool.map(fetch, ids) if b and not b["resolution"]]
+        bills = [b for b in pool.map(fetch, list(ids)[:cap]) if b and not b["resolution"]]
+    checked["bills_read"] = len(bills)
 
     candidates = []
     for b in bills:
         evs = [e for e in events_in_window(b, since[:10], until[:10], leg["events"])
                if f"{b['print_no']}-{b['session']}:{e['kind']}" not in reported]
+        if evs:
+            checked["with_events"] += 1
         if evs and prefilter(b, config):
             candidates.append((b, sorted(evs, key=lambda e: EVENT_ORDER.index(e["kind"]))[0]))
+    checked["candidates"] = len(candidates)
     record["screened"] = len(candidates)
     log(f"legislation: {len(candidates)} candidate(s) after the keyword screen")
     # Signed laws first, so a tight budget goes to them.
@@ -201,7 +259,8 @@ def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print
             "same_as": [s for s in b["same_as"]], "title": b["title"], "sponsor": b["sponsor"],
             "law_section": b["law_section"], "status": b["status"], "event": ev["kind"],
             "event_date": ev["date"], "chapter": ev["number"] if ev["kind"] == "signed" else None,
-            "stage": stage, "areas": tri["areas"], "takeaway": summ.get("takeaway") or "",
+            "stage": stage, "areas": tri["areas"], "topic": tri.get("topic") or "Other",
+            "takeaway": summ.get("takeaway") or "",
             "what_it_does": summ.get("what_it_does") or "", "effective": summ.get("effective"),
         }
         entries.append(entry)

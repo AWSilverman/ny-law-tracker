@@ -79,8 +79,10 @@ Law section: {law_section}
 Law code: {law_code}
 Summary: {summary}
 
+Topics: {topics}
+
 A bill is relevant only if it would change law or practice within an area, not merely mention a court or agency in passing.
-Reply with: {{"relevant": true, "areas": ["zero or more area names, exactly as written above"], "reason": "under 15 words"}}"""
+Reply with: {{"relevant": true, "areas": ["zero or more area names, exactly as written above"], "topic": "the one topic above that fits best", "reason": "under 15 words"}}"""
 
 BILL_SUMMARY_SYSTEM = (
     "You brief a New York judge on legislation. State only what the bill materials say, "
@@ -133,6 +135,7 @@ class AI:
         self.models = config["models"]
         self.case_types = config["courts"]["scope"]["case_types"]
         self.areas = config["legislation"]["areas"]
+        self.topics = config["legislation"].get("topics") or ["Other"]
         self.key = api_key
         self.budget = budget
         self.calls = 0
@@ -149,7 +152,11 @@ class AI:
             if use is None:
                 raise BudgetExceeded(f"weekly cap reached (${self.budget.spent:.2f} of ${self.budget.limit:.2f})")
             self.calls += 1
-            reply, usage = net.claude(use, system, prompt, api_key=self.key, max_tokens=max_tokens)
+            try:
+                reply, usage = net.claude(use, system, prompt, api_key=self.key, max_tokens=max_tokens)
+            except net.RefusalError as e:
+                self.budget.record(use, e.usage)
+                raise
             self.budget.record(use, usage)
             try:
                 return net.parse_json_reply(reply), use
@@ -158,13 +165,14 @@ class AI:
         raise net.AIError(f"unreadable reply: {last}")
 
     # -- decisions --
-    def triage_decision(self, title: str, court: str, text: str) -> dict:
+    def triage_decision(self, title: str, court: str, text: str, model: str | None = None) -> dict:
         prompt = TRIAGE_PROMPT.format(
             title=title, court=court, text=head_tail(text),
             dissent_hits=len(re.findall(r"\bdissent", text, re.I)),
             words=len(text.split()), case_types=" | ".join(self.case_types),
         )
-        out, _ = self._ask(self.models["triage"], TRIAGE_SYSTEM, prompt, 400)
+        out, _ = self._ask(model or self.models["triage"], TRIAGE_SYSTEM, prompt, 400,
+                           fallback=self.models["triage"] if model else None)
         if out.get("category") not in DECISION_CATEGORIES:
             out["category"] = "other"
         if out.get("case_type") not in self.case_types:
@@ -195,12 +203,15 @@ class AI:
         return "\n".join(f"- {name}: {desc}" for name, desc in self.areas.items())
 
     def triage_bill(self, bill: dict) -> dict:
-        prompt = BILL_TRIAGE_PROMPT.format(areas=self._areas_text(), session_end=bill["session"] + 1, **{
+        prompt = BILL_TRIAGE_PROMPT.format(areas=self._areas_text(), session_end=bill["session"] + 1,
+                                           topics=" | ".join(self.topics), **{
             k: bill.get(k) or "" for k in ("print_no", "session", "title", "law_section", "law_code", "summary")
         })
         out, _ = self._ask(self.models["triage"], BILL_TRIAGE_SYSTEM, prompt, 200)
         out["relevant"] = bool(out.get("relevant"))
         out["areas"] = [a for a in (out.get("areas") or []) if a in self.areas]
+        if out.get("topic") not in self.topics:
+            out["topic"] = self.topics[-1]
         if out["relevant"] and not out["areas"]:
             out["relevant"] = False
         return out

@@ -21,6 +21,10 @@ from tracker.store import Store  # noqa: E402
 FIX = ROOT / "tests" / "fixtures"
 CONFIG = tomllib.loads((ROOT / "config.toml").read_text())
 CONFIG["general"]["request_delay_seconds"] = 0
+CONFIG["courts"]["retry_pause_seconds"] = 0
+# The live config has no backup index pages; the tests still exercise that code path.
+CONFIG["courts"]["index_pages"] = [
+    {"label": "App. Div., 2d Dept.", "url": "https://www.nycourts.gov/reporter/slipidx/aidxtable_2.shtml"}]
 
 RSS_PAGE = """<html><body><h1>RSS Feeds</h1><ul>
 <li><a href="rss/CourtOfAppeals.xml"><img src="rss.gif" alt="RSS"></a> Court of Appeals Decisions</li>
@@ -37,8 +41,7 @@ RSS_PAGE = """<html><body><h1>RSS Feeds</h1><ul>
 FEED_AD3 = """<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0"><channel><title>AD3</title>
 <item><title>Sample Realty LLC v Example Corp.</title>
-<link>https://www.nycourts.gov/reporter/3dseries/2026/2026_07001.htm</link>
-<pubDate>Thu, 03 Dec 2026 10:00:00 EST</pubDate></item>
+<link>https://www.nycourts.gov/reporter/current/3dseries/2026/2026_07001.shtml</link></item>
 <item><title>People v Placeholder</title>
 <link>https://www.nycourts.gov/reporter/3dseries/2026/2026_07002.htm</link>
 <pubDate>Thu, 03 Dec 2026 10:00:00 EST</pubDate></item>
@@ -59,7 +62,7 @@ def decision_page(title, body):
 
 
 PAGES = {
-    "https://www.nycourts.gov/reporter/3dseries/2026/2026_07001.htm": decision_page(
+    "https://www.nycourts.gov/reporter/current/3dseries/2026/2026_07001.shtml": decision_page(
         "Sample Realty LLC v Example Corp.",
         "Decided and Entered: December 3, 2026. Appeal from an order of the Supreme Court (Albany County), "
         "which denied defendant's motion for summary judgment. A defendant moving for summary judgment on a "
@@ -94,7 +97,7 @@ def fake_get_text(url, **_):
 class FakeAI:
     calls = 0
 
-    def triage_decision(self, title, court, text):
+    def triage_decision(self, title, court, text, model=None):
         cat = "civil"
         if "County Court convicting" in text:
             cat = "criminal"
@@ -115,7 +118,8 @@ class FakeAI:
 
     def triage_bill(self, bill):
         rel = "court of claims" in (bill["title"] + bill["law_section"]).lower()
-        return {"relevant": rel, "areas": ["Court of Claims"] if rel else [], "reason": "test"}
+        return {"relevant": rel, "areas": ["Court of Claims"] if rel else [], "reason": "test",
+                "topic": "Court of Claims & Claims Against the State"}
 
     def summarize_bill(self, bill, stage, tail):
         eff = "This act shall take effect on the ninetieth day after it shall have become a law."
@@ -148,9 +152,15 @@ BILLS = {
 }
 
 
+FEED_EMPTY = {"on": False}
+
+
 def fake_openleg(path, *, key, user_agent, **params):
     if path.startswith("/bills/updates/"):
-        items = [{"id": {"basePrintNo": p, "session": 2025}} for p in BILLS]
+        items = [] if FEED_EMPTY["on"] else [{"id": {"basePrintNo": p, "session": 2025}} for p in BILLS]
+        return {"result": {"items": items}, "total": len(items), "offsetEnd": len(items)}
+    if path == "/bills/search":
+        items = [{"result": {"basePrintNo": p, "session": 2025}} for p in BILLS]
         return {"result": {"items": items}, "total": len(items), "offsetEnd": len(items)}
     print_no = path.rsplit("/", 1)[-1]
     return BILLS[print_no]
@@ -201,13 +211,67 @@ class OfflineTests(unittest.TestCase):
         self.assertEqual(again["new"], 0)  # no duplicates
         rec = courts.digest(CONFIG, self.store, FakeAI(), self.today, log=lambda *_: None)
         names = {e["name"]: e for e in rec["entries"]}
-        self.assertEqual(set(names), {"Sample Realty LLC v Example Corp.", "Demo Bank, N.A. v Homeowner"})
-        self.assertEqual(rec["excluded"], {"criminal": 1, "family_court": 1})
+        self.assertEqual(set(names), {"Sample Realty LLC v Example Corp.", "Demo Bank, N.A. v Homeowner",
+                                      "Matter of Child A. (Parent B.)"})  # Family Court now included
+        self.assertEqual(names["Matter of Child A. (Parent B.)"]["category"], "family_court")
+        self.assertEqual(rec["excluded"], {"criminal": 1})
         sample = names["Sample Realty LLC v Example Corp."]
         self.assertIsNotNone(sample["full"])  # reversed + dissent => full write-up
         self.assertEqual(sample["decided"], "2026-12-03")
         self.assertIsNone(names["Demo Bank, N.A. v Homeowner"]["full"])  # routine affirmance => one line
         self.assertEqual(self.store.load("decisions_queue.json", None), [])
+
+    def test_failed_ai_call_is_retried(self):
+        class Flaky(FakeAI):
+            seen = set()
+            def triage_decision(self, title, court, text, model=None):
+                if title not in self.seen:
+                    self.seen.add(title)
+                    raise net.AIError("HTTP 429: rate limited")
+                return super().triage_decision(title, court, text, model)
+        courts.collect(CONFIG, self.store, self.today, log=lambda *_: None)
+        rec = courts.digest(CONFIG, self.store, Flaky(), self.today, log=lambda *_: None)
+        self.assertEqual(len(rec["entries"]), 3)
+        self.assertEqual(rec["carried_over"], 0)
+
+    def test_same_day_digests_merge(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("runmod", ROOT / "run.py")
+        runmod = importlib.util.module_from_spec(spec); spec.loader.exec_module(runmod)
+        first = {"entries": [{"id": "a"}, {"id": "b"}], "excluded": {"criminal": 5, "family_court": 3},
+                 "range": ["2026-12-01", "2026-12-04"], "carried_over": 23}
+        second = {"entries": [{"id": "c"}, {"id": "b"}], "excluded": {"criminal": 2},
+                  "range": ["2026-11-26", "2026-12-03"], "carried_over": 14}
+        m = runmod.merge_records(first, second)
+        self.assertEqual([e["id"] for e in m["entries"]], ["a", "c", "b"])
+        self.assertEqual(m["excluded"], {"criminal": 7, "family_court": 3})
+        self.assertEqual(m["range"], ["2026-11-26", "2026-12-04"])
+        self.assertEqual(m["carried_over"], 14)
+        self.assertEqual(runmod.merge_records({}, second), second)
+
+    def test_search_finds_bills_when_feed_is_empty(self):
+        FEED_EMPTY["on"] = True
+        try:
+            rec = legislation.digest(CONFIG, self.store, FakeAI(), dt.datetime(2026, 12, 5, 7), key="k", log=lambda *_: None)
+        finally:
+            FEED_EMPTY["on"] = False
+        self.assertEqual(rec["checked"]["changed_feed"], 0)
+        self.assertEqual(rec["checked"]["search"], len(BILLS))
+        self.assertIn("S100", {e["print_no"] for e in rec["entries"]})
+        self.assertEqual(rec["entries"][0]["topic"], "Court of Claims & Claims Against the State")
+
+    def test_unsortable_decision_still_listed(self):
+        class Refuses(FakeAI):
+            def triage_decision(self, title, court, text, model=None):
+                raise net.RefusalError("the AI declined to process this text", {})
+        courts.collect(CONFIG, self.store, self.today, log=lambda *_: None)
+        rec = courts.digest(CONFIG, self.store, Refuses(), self.today, log=lambda *_: None)
+        by = {e["name"]: e for e in rec["entries"]}
+        self.assertEqual(by["Sample Realty LLC v Example Corp."]["category"], "unsorted")
+        self.assertIn("declined", by["Sample Realty LLC v Example Corp."]["error"])
+        self.assertNotIn("People v Placeholder", by)          # criminal title: left out
+        self.assertEqual(rec["excluded"].get("criminal"), 1)
+        self.assertEqual(rec["carried_over"], 0)
 
     def test_quote_check(self):
         text = "The court held that a party must show notice. Other words follow."
@@ -236,25 +300,44 @@ class OfflineTests(unittest.TestCase):
         self.store.save_week("legislation", "2026-12-05", legislation.digest(
             CONFIG, self.store, FakeAI(), dt.datetime(2026, 12, 5, 7), key="k", log=lambda *_: None))
         written = render.write_site(self.store, CONFIG)
-        self.assertIn("index.html", written)
-        index = (self.store.docs / "index.html").read_text()
-        self.assertIn("Sample Realty LLC v Example Corp.", index)
-        self.assertIn("2026 NY Slip Op 07001", index)
-        self.assertIn("Reversed", index)
-        self.assertNotIn("People v Placeholder", index)
-        leg = (self.store.docs / "legislation.html").read_text()
+        docs = self.store.docs
+        for page_ in ("index.html", "decisions.html", "legislation.html", "archive.html", "search.html",
+                      "search.js", "search-index.json", "sw.js", "manifest.webmanifest"):
+            self.assertIn(page_, written)
+        home = (docs / "index.html").read_text()
+        self.assertIn("New York appellate law, distilled every week.", home)
+        self.assertIn('href="decisions.html#court-of-appeals"', home)
+        self.assertIn('href="decisions.html#third-department"', home)
+        self.assertIn("Sample Realty LLC v Example Corp.", home)           # key decision on the landing page
+        self.assertIn('action="search.html"', home)
+        dec = (docs / "decisions.html").read_text()
+        order = [dec.index(f'id="{s_}"') for s_ in ("court-of-appeals", "first-department", "second-department",
+                                                     "third-department", "fourth-department")]
+        self.assertEqual(order, sorted(order))                              # courts in order
+        self.assertIn('class="jumpbar"', dec)
+        self.assertIn('id="d-2026_07001"', dec)
+        self.assertIn('id="third-department-torts-personal-injury"', dec)      # case-type anchor inside a court
+        self.assertIn("2026 NY Slip Op 07001", dec)
+        self.assertIn("Reversed", dec)
+        self.assertNotIn("People v Placeholder", dec)
+        self.assertIn("Matter of Child A.", dec)
+        leg = (docs / "legislation.html").read_text()
         self.assertIn("S200 / A300", leg)
         self.assertIn("Chapter 611", leg)
-        self.assertIn("archive.html", index)
-        # Home-screen app pieces
-        docs = self.store.docs
+        self.assertIn('id="t-court-of-claims-claims-against-the-state"', leg)   # grouped by topic
+        arch = (docs / "archive.html").read_text()
+        for s_ in ("a-court-of-appeals", "a-first-department", "a-fourth-department", "a-legislation"):
+            self.assertIn(f'id="{s_}"', arch)
+        self.assertIn('href="decisions/2026-12-05.html#third-department"', arch)
+        idx = json.loads((docs / "search-index.json").read_text())
+        self.assertIn("2026_07001", {r["i"] for r in idx["d"]})
+        self.assertIn("S100-2025", {r["k"] for r in idx["b"]})
         manifest = json.loads((docs / "manifest.webmanifest").read_text())
         self.assertEqual(manifest["display"], "standalone")
         for icon in manifest["icons"]:
             self.assertTrue((docs / icon["src"]).exists(), icon["src"])
-        self.assertTrue((docs / "sw.js").exists())
-        self.assertIn('rel="apple-touch-icon" href="icons/apple-touch-icon.png"', index)
-        self.assertIn('register("sw.js")', index)
+        self.assertIn('rel="apple-touch-icon" href="icons/apple-touch-icon.png"', home)
+        self.assertIn('register("sw.js")', home)
         week = (docs / "decisions" / "2026-12-05.html").read_text()
         self.assertIn('href="../manifest.webmanifest"', week)
         self.assertIn('register("../sw.js")', week)
@@ -274,7 +357,8 @@ def fake_claude(model, system, prompt, *, api_key, max_tokens=1500, retries=5):
     elif "Summarize this" in prompt:
         reply = {"takeaway": "T.", "background": "B.", "holding": "H.", "quote": None, "dissent": None, "authorities": []}
     elif "A bill is relevant only if" in prompt:
-        reply = {"relevant": "court of claims" in prompt.lower(), "areas": ["Court of Claims"], "reason": "x"}
+        reply = {"relevant": "court of claims" in prompt.lower(), "areas": ["Court of Claims"], "reason": "x",
+                 "topic": "Court of Claims & Claims Against the State"}
     else:
         reply = {"takeaway": "T.", "what_it_does": "W.", "effective": None}
     return json.dumps(reply), usage

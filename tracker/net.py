@@ -83,12 +83,19 @@ def openleg(path: str, *, key: str, user_agent: str, **params) -> dict:
     """Call the Open Legislation API. `path` starts after /api/3, e.g. '/bills/2025/S1234'."""
     params = {k: v for k, v in params.items() if v is not None}
     params["key"] = key
-    query = urllib.parse.urlencode(params, safe=":")
+    query = urllib.parse.urlencode(params, safe=":", quote_via=urllib.parse.quote)
     return get_json(f"{OPENLEG_BASE}{path}?{query}", user_agent=user_agent)
 
 
 class AIError(Exception):
     pass
+
+
+class RefusalError(AIError):
+    """The model declined; carries the token counts so the budget still records the cost."""
+    def __init__(self, message: str, usage: dict):
+        super().__init__(message)
+        self.usage = usage
 
 
 def claude(model: str, system: str, prompt: str, *, api_key: str, max_tokens: int = 1500,
@@ -115,6 +122,9 @@ def claude(model: str, system: str, prompt: str, *, api_key: str, max_tokens: in
             with urllib.request.urlopen(req, timeout=180) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
+            if data.get("stop_reason") == "refusal":
+                # Some decisions describe abuse or violence in detail; the model can decline to process them.
+                raise RefusalError("the AI declined to process this text", data.get("usage") or {})
             return text, data.get("usage") or {}
         except urllib.error.HTTPError as e:
             detail = e.read().decode("utf-8", "replace")[:300]

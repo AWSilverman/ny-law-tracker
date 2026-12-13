@@ -104,6 +104,22 @@ always_full_case_types = ["Election Law"]
 # Which events to report. Options: introduced, signed, vetoed, delivered_to_governor
 events = ["introduced", "signed"]
 
+# Topic headings on the legislation page, in display order. Each bill gets exactly one.
+topics = [
+  "Court of Claims & Claims Against the State",
+  "Courts & Judiciary",
+  "Civil Practice & Procedure",
+  "Criminal Law & Procedure",
+  "Sentencing, Corrections & Parole",
+  "Policing & Public Safety",
+  "Victims & Domestic Violence",
+  "Family & Children",
+  "Elections",
+  "Real Property & Housing",
+  "Government & Public Officers",
+  "Other",
+]
+
 # What counts as relevant. The AI applies these definitions to each candidate bill.
 [legislation.areas]
 "Court of Claims" = "Changes to the Court of Claims Act, the Court of Claims' jurisdiction, judges, or procedure, or to claims against the State (including notice-of-claim rules, waiver of sovereign immunity, and State liability)."
