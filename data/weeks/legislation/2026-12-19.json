@@ -1,0 +1,321 @@
+{
+ "budget_hit": false,
+ "checked": {
+  "bills_read": 196,
+  "candidates": 68,
+  "changed_feed": 196,
+  "first_error": null,
+  "read_errors": 0,
+  "search": 90,
+  "with_events": 90
+ },
+ "entries": [
+  {
+   "areas": [],
+   "chapter": "460",
+   "effective": "This act shall take effect immediately.",
+   "event": "signed",
+   "event_date": "2026-12-14",
+   "law_section": "Local Finance Law",
+   "print_no": "S900",
+   "same_as": [
+    "A9534"
+   ],
+   "session": 2025,
+   "sponsor": "Monica Martinez",
+   "stage": "Signed Dec 14, 2026, Chapter 460",
+   "status": "Signed by Governor",
+   "takeaway": "Municipalities, school districts and district corporations selling bonds will generally collect good faith deposits only from the successful bidder, though they may still require a deposit before a bid is considered.",
+   "title": "Relates to the delivery of the good faith deposit following award of the bonds to the successful bidder",
+   "topic": "Local Government",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/S900",
+   "what_it_does": "Amends Local Finance Law §58.00(c)(3) to replace the requirement that each bidder deposit a certified or cashier's check with a requirement that only the successful bidder make the deposit. The agency may still require the deposit as a condition precedent to considering a bid, and the deposit may take the form of wire-transferred cash, an eligible surety bond, or an eligible letter of credit. The bill also adds a definition of \"eligible letter of credit.\""
+  },
+  {
+   "areas": [],
+   "chapter": "463",
+   "effective": null,
+   "event": "signed",
+   "event_date": "2026-12-14",
+   "law_section": "Election Law",
+   "print_no": "S5183",
+   "same_as": [
+    "A1566B"
+   ],
+   "session": 2025,
+   "sponsor": "Robert Jackson",
+   "stage": "Signed Dec 14, 2026, Chapter 463",
+   "status": "Signed by Governor",
+   "takeaway": "",
+   "title": "Includes a statement on the envelopes of ballots for early mail voters, absentee voters and special presidential voters for signature affirmation",
+   "topic": "Elections",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/S5183",
+   "what_it_does": "Includes a statement on the envelopes of ballots for early mail voters, absentee voters and special presidential voters for signature affirmation."
+  },
+  {
+   "areas": [],
+   "chapter": "468",
+   "effective": null,
+   "event": "signed",
+   "event_date": "2026-12-14",
+   "law_section": "Education Law",
+   "print_no": "S8044",
+   "same_as": [
+    "A5835B"
+   ],
+   "session": 2025,
+   "sponsor": "Siela Bynoe",
+   "stage": "Signed Dec 14, 2026, Chapter 468",
+   "status": "Signed by Governor",
+   "takeaway": "",
+   "title": "Establishes the libraries literacy education guidance act",
+   "topic": "Education",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/S8044",
+   "what_it_does": "Directs the state librarian to provide guidance regarding evidence-based practices for literacy education to certain libraries."
+  },
+  {
+   "areas": [],
+   "chapter": "469",
+   "effective": null,
+   "event": "signed",
+   "event_date": "2026-12-14",
+   "law_section": "Education Law",
+   "print_no": "S8401",
+   "same_as": [
+    "A10753A"
+   ],
+   "session": 2025,
+   "sponsor": "Luis R. Sepúlveda",
+   "stage": "Signed Dec 14, 2026, Chapter 469",
+   "status": "Signed by Governor",
+   "takeaway": "",
+   "title": "Expands how applicants may qualify for a license to be a dentist",
+   "topic": "Education",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/S8401",
+   "what_it_does": "Expands how applicants may qualify for a license to be a dentist to include postdoctoral specialty programs and advanced education programs in general dentistry."
+  },
+  {
+   "areas": [],
+   "chapter": "470",
+   "effective": "This act shall take effect immediately.",
+   "event": "signed",
+   "event_date": "2026-12-14",
+   "law_section": "Highway Law",
+   "print_no": "S8440",
+   "same_as": [
+    "A8897A"
+   ],
+   "session": 2025,
+   "sponsor": "Patricia Fahy",
+   "stage": "Signed Dec 14, 2026, Chapter 470",
+   "status": "Signed by Governor",
+   "takeaway": "The Department of Transportation must install and maintain signage reading \"Bridge Dedicated to Sgt Henry Johnson\" on the dedicated bridge, but the bridge's official name does not change, so records and legal references to it stay the same.",
+   "title": "Dedicates a portion of the state highway system to Sgt Henry Johnson",
+   "topic": "Transportation & Vehicles",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/S8440",
+   "what_it_does": "The bill adds Highway Law §345-e, which dedicates the bridge on Interstate 90, Bridge Number 1092839, over the Hudson River between the cities of Albany and Rensselaer, to Sgt Henry Johnson. The commissioner of transportation must provide for adequate signing and maintenance, and the dedication is expressly ceremonial, with the official bridge name unchanged. The sponsor's memo describes a different structure (the Patroon Island Bridge and a new §345-d), which does not match the bill text."
+  },
+  {
+   "areas": [],
+   "chapter": "473",
+   "effective": "This act shall take effect immediately.",
+   "event": "signed",
+   "event_date": "2026-12-14",
+   "law_section": "Executive Law",
+   "print_no": "S9062",
+   "same_as": [
+    "A9408"
+   ],
+   "session": 2025,
+   "sponsor": "Robert Ortt",
+   "stage": "Signed Dec 14, 2026, Chapter 473",
+   "status": "Signed by Governor",
+   "takeaway": "Salmon Creek in Monroe County is now listed among the state's major creeks in the Executive Law's definition of inland waterways, so it falls within that definition for waterfront revitalization purposes.",
+   "title": "Adds Salmon Creek in Monroe County to the definition of inland waterways",
+   "topic": "Environment & Energy",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/S9062",
+   "what_it_does": "Amends paragraph (c) of subdivision 4 of section 911 of the Executive Law to insert \"Salmon (in Monroe county)\" into the list of the state's major creeks that make up the inland waterways definition. The sponsor's memo states the purpose is to make nearby municipalities eligible for Local Waterfront Revitalization Program grants. The bill is recorded as signed December 14, 2026, as Chapter 473."
+  },
+  {
+   "areas": [],
+   "chapter": "476",
+   "effective": null,
+   "event": "signed",
+   "event_date": "2026-12-14",
+   "law_section": "General Services, Commissioner of",
+   "print_no": "S9538",
+   "same_as": [
+    "A10733A"
+   ],
+   "session": 2025,
+   "sponsor": "April Baskin",
+   "stage": "Signed Dec 14, 2026, Chapter 476",
+   "status": "Signed by Governor",
+   "takeaway": "",
+   "title": "Authorizes the commissioner of general services to convey real property at the former Buffalo psychiatric center to the Richardson Center Corporation",
+   "topic": "Real Property & Housing",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/S9538",
+   "what_it_does": "Authorizes the commissioner of general services to convey real property at the former Buffalo psychiatric center to the Richardson Center Corporation for the purposes of constructing a mixed-use campus for the community benefit."
+  },
+  {
+   "areas": [],
+   "chapter": "424",
+   "effective": "This act shall take effect September 1, 2026.",
+   "event": "signed",
+   "event_date": "2026-12-14",
+   "law_section": "Social Services Law",
+   "print_no": "A2538",
+   "same_as": [
+    "S7754A"
+   ],
+   "session": 2025,
+   "sponsor": "Maritza Davila",
+   "stage": "Signed Dec 14, 2026, Chapter 424",
+   "status": "Signed by Governor",
+   "takeaway": "Under this chapter law, no commissioner of social services may require SNAP applicants or recipients to undergo finger imaging as a condition of the Supplemental Nutrition Assistance Program.",
+   "title": "Provides that applicants or recipients for SNAP benefits shall not be subjected to finger imaging as a requirement of the supplemental nutrition assistance program",
+   "topic": "Other",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/A2538",
+   "what_it_does": "Adds a new paragraph (d) to subdivision 3 of section 95 of the Social Services Law. The paragraph bars any commissioner of social services from requiring SNAP applicants or recipients to be subjected to finger imaging as a requirement of the program. The bill is Chapter 424 of the 2025 laws, signed December 14, 2026."
+  },
+  {
+   "areas": [],
+   "chapter": "428",
+   "effective": null,
+   "event": "signed",
+   "event_date": "2026-12-14",
+   "law_section": "Public Authorities Law",
+   "print_no": "A5134",
+   "same_as": [
+    "S5164"
+   ],
+   "session": 2025,
+   "sponsor": "Michaelle C. Solages",
+   "stage": "Signed Dec 14, 2026, Chapter 428",
+   "status": "Signed by Governor",
+   "takeaway": "",
+   "title": "Relates to the Long Island rail road commuter's council",
+   "topic": "Transportation & Vehicles",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/A5134",
+   "what_it_does": "Decreases the vacancy appointments by the county executives of Nassau, Suffolk, Queens or Brooklyn county from three members each to one member each."
+  },
+  {
+   "areas": [],
+   "chapter": "432",
+   "effective": "§ 2. This act shall take effect immediately.",
+   "event": "signed",
+   "event_date": "2026-12-14",
+   "law_section": "General Municipal Law",
+   "print_no": "A7620",
+   "same_as": [
+    "S7072"
+   ],
+   "session": 2025,
+   "sponsor": "Anna Kelles",
+   "stage": "Signed Dec 14, 2026, Chapter 432",
+   "status": "Signed by Governor",
+   "takeaway": "The Tompkins County Industrial Development Agency's membership cap rises from seven to nine, and the county legislature may appoint nine members, overriding the seven-member limit in General Municipal Law § 856(2) for this agency.",
+   "title": "Expands the Tompkins county industrial development agency from seven to nine members",
+   "topic": "Local Government",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/A7620",
+   "what_it_does": "Amends General Municipal Law § 895-b, which establishes the Tompkins County Industrial Development Agency, to state that notwithstanding § 856(2), which limits a municipal industrial development agency to no more than seven members, the Tompkins County Legislature is authorized to appoint nine members. The agency's other powers, duties, and governing provisions under title one of article eighteen-A remain otherwise unchanged in the bill text."
+  },
+  {
+   "areas": [],
+   "chapter": "437",
+   "effective": null,
+   "event": "signed",
+   "event_date": "2026-12-14",
+   "law_section": "Public Authorities Law",
+   "print_no": "A8410",
+   "same_as": [
+    "S8019"
+   ],
+   "session": 2025,
+   "sponsor": "Didi Barrett",
+   "stage": "Signed Dec 14, 2026, Chapter 437",
+   "status": "Signed by Governor",
+   "takeaway": "",
+   "title": "Relates to the annual reporting obligations of the New York state energy research and development authority",
+   "topic": "Environment & Energy",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/A8410",
+   "what_it_does": "Increases the number of entities to whom the New York state energy research and development authority must submit an annual report; requires the report to include a brief summary of all proceeds collected and administered by the authority pursuant to an order of the public service commission or pursuant to regulation, including, but not limited to, assessments, fees, taxes, transfers, corporate income or surcharges imposed on energy consumers or power generators."
+  },
+  {
+   "areas": [],
+   "chapter": "450",
+   "effective": "This act shall take effect immediately.",
+   "event": "signed",
+   "event_date": "2026-12-14",
+   "law_section": "Public Health Law",
+   "print_no": "A10312",
+   "same_as": [
+    "S9555A"
+   ],
+   "session": 2025,
+   "sponsor": "Amy Paulin",
+   "stage": "Signed Dec 14, 2026, Chapter 450",
+   "status": "Signed by Governor",
+   "takeaway": "Under this amendment to Public Health Law §2803(13), the Department of Health must ensure that residential health care facilities' intake disclosures cover ownership structure and major contractors, and that this information is posted on facility websites and published by the Commissioner on the New York State Nursing Home Profiles website.",
+   "title": "Relates to information that residential health care facilities are required to disclose to residents and their families",
+   "topic": "Health & Mental Hygiene",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/A10312",
+   "what_it_does": "The bill amends Public Health Law §2803(13), which already requires a separate intake document on complaints, citations, inspections, enforcement actions, and penalties. It adds an explanation of each facility's ownership structure, including the current board of directors and members of the limited liability entity, and of contractors involved in major functions such as staffing, food, and linen service. Facilities must also post this information on their websites, and the Commissioner must publish the ownership and contractor information, as provided by the facility, on the New York State Nursing Home Profiles website."
+  },
+  {
+   "areas": [],
+   "chapter": "453",
+   "effective": "§ 2. This act shall take effect immediately.",
+   "event": "signed",
+   "event_date": "2026-12-14",
+   "law_section": "Suffolk County",
+   "print_no": "A10478",
+   "same_as": [
+    "S9363"
+   ],
+   "session": 2025,
+   "sponsor": "Tommy Schiavoni",
+   "stage": "Signed Dec 14, 2026, Chapter 453",
+   "status": "Signed by Governor",
+   "takeaway": "For the Trustees of the Freeholders and Commonalty of the Town of Southampton, the board's terms of office lengthen from two years to four years, with a staggered transition in 2026 under which three trustees serve four-year terms and two serve two-year terms.",
+   "title": "Relates to the Trustees of the Freeholders and Commonalty of the town of Southampton",
+   "topic": "Local Government",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/A10478",
+   "what_it_does": "The bill provides that the electors of the Town of Southampton elect five freeholders as trustees at the biennial town election beginning in 2026, with terms of four years. At the 2026 election, the three top vote-getters take four-year terms and the remaining two take two-year terms, after which all trustees serve four-year terms. The bill otherwise keeps the trustees' existing powers to manage, lease, convey, or dispose of common lands, waters, and lands under water, subject to public navigation and riparian rights and to rules adopted by the electors."
+  },
+  {
+   "areas": [],
+   "chapter": "454",
+   "effective": "This act shall take effect immediately.",
+   "event": "signed",
+   "event_date": "2026-12-14",
+   "law_section": "Environmental Conservation Law",
+   "print_no": "A10633",
+   "same_as": [
+    "S9462"
+   ],
+   "session": 2025,
+   "sponsor": "Pamela J. Hunter",
+   "stage": "Signed Dec 14, 2026, Chapter 454",
+   "status": "Signed by Governor",
+   "takeaway": "Under this bill, the Department of Environmental Conservation may issue deer management permits in the northern zone of the state, which the prior law excluded, and it must promulgate rules describing the covered land areas.",
+   "title": "Relates to deer management permits; repealer",
+   "topic": "Environment & Energy",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/A10633",
+   "what_it_does": "The bill amends ECL §11-0913(1)(a) to delete the exclusion of the northern zone, so the department may provide by regulation for deer management permits in any area of the state, with the sunset date of December 31, 2027 unchanged. It also replaces §11-0913(8), which had exempted the northern zone from the section (except deer management unit 34), with a directive that the department promulgate any rules or regulations necessary to more particularly describe the areas of land covered by the section. Finally, it repeals subdivision 9 of §11-0913, though the bill text does not show what that subdivision provided."
+  }
+ ],
+ "error": null,
+ "generated": "2026-12-19",
+ "range": [
+  "2026-12-12",
+  "2026-12-19"
+ ],
+ "screened": 68,
+ "spend": {
+  "limit": 2.5,
+  "spent": 2.1322,
+  "week": "2026-W51"
+ },
+ "unscreened": 0
+}
