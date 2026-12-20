@@ -1,0 +1,26 @@
+{
+ "S10756-2025:introduced": {
+  "from": "2026-12-16",
+  "kind": "introduced",
+  "print_no": "S10756",
+  "session": 2025
+ },
+ "S12-2027:introduced": {
+  "from": "2026-12-18",
+  "kind": "introduced",
+  "print_no": "S12",
+  "session": 2027
+ },
+ "S23-2027:introduced": {
+  "from": "2026-12-18",
+  "kind": "introduced",
+  "print_no": "S23",
+  "session": 2027
+ },
+ "S31-2027:introduced": {
+  "from": "2026-12-18",
+  "kind": "introduced",
+  "print_no": "S31",
+  "session": 2027
+ }
+}

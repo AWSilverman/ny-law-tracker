@@ -3830,14 +3830,15 @@
   }
  ],
  "excluded": {},
- "generated": "2026-12-19",
+ "generated": "2026-12-20",
+ "out_of_credit": false,
  "range": [
   "2026-11-13",
   "2026-12-17"
  ],
  "spend": {
   "limit": 2.5,
-  "spent": 2.1322,
+  "spent": 2.4952,
   "week": "2026-W51"
  },
  "unreadable": []
