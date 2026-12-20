@@ -56,6 +56,7 @@ def merge_records(old: dict, new: dict) -> dict:
         if k in old or k in new:
             merged[k] = old.get(k, []) + new.get(k, [])
     merged["budget_hit"] = bool(old.get("budget_hit") or new.get("budget_hit"))
+    merged["out_of_credit"] = bool(new.get("out_of_credit"))
     return merged
 
 
@@ -83,6 +84,7 @@ def cmd_digest(config, store, now):
     leg = legislation.digest(config, store, ai, now.replace(tzinfo=None), leg_key)
 
     dec["spend"] = leg["spend"] = budget.summary()
+    dec["out_of_credit"] = leg["out_of_credit"] = budget.out_of_credit
     # A second digest on the same day adds to that day's page instead of replacing it.
     store.save_week("decisions", week, merge_records(store.load_week("decisions", week), dec))
     store.save_week("legislation", week, merge_records(store.load_week("legislation", week), leg))
