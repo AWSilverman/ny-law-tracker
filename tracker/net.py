@@ -91,6 +91,10 @@ class AIError(Exception):
     pass
 
 
+class CreditError(AIError):
+    """The Anthropic account has no credit left; every further call will fail the same way."""
+
+
 class RefusalError(AIError):
     """The model declined; carries the token counts so the budget still records the cost."""
     def __init__(self, message: str, usage: dict):
@@ -129,6 +133,8 @@ def claude(model: str, system: str, prompt: str, *, api_key: str, max_tokens: in
         except urllib.error.HTTPError as e:
             detail = e.read().decode("utf-8", "replace")[:300]
             last = AIError(f"HTTP {e.code}: {detail}")
+            if "credit balance" in detail.lower():
+                raise CreditError(f"HTTP {e.code}: {detail}")
             if e.code in (429, 500, 502, 503, 504, 529):
                 try:
                     wait = float(e.headers.get("retry-after") or 0)

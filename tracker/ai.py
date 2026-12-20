@@ -169,6 +169,8 @@ class AI:
         for _ in range(2):
             use = next((m for m in options if self.budget.affordable(m, chars, max_tokens)), None)
             if use is None:
+                if self.budget.out_of_credit:
+                    raise BudgetExceeded("the Anthropic account is out of credit")
                 raise BudgetExceeded(f"weekly cap reached (${self.budget.spent:.2f} of ${self.budget.limit:.2f})")
             self.calls += 1
             try:
@@ -176,6 +178,9 @@ class AI:
             except net.RefusalError as e:
                 self.budget.record(use, e.usage)
                 raise
+            except net.CreditError:
+                self.budget.out_of_credit = True
+                raise BudgetExceeded("the Anthropic account is out of credit")
             self.budget.record(use, usage)
             try:
                 return net.parse_json_reply(reply), use
@@ -226,12 +231,12 @@ class AI:
     def _areas_text(self) -> str:
         return "\n".join(f"- {name}: {desc}" for name, desc in self.areas.items())
 
-    def triage_bill(self, bill: dict) -> dict:
+    def triage_bill(self, bill: dict, model: str | None = None) -> dict:
         prompt = BILL_TRIAGE_PROMPT.format(areas=self._areas_text(), session_end=bill["session"] + 1,
                                            topics=" | ".join(self.topics), **{
             k: bill.get(k) or "" for k in ("print_no", "session", "title", "law_section", "law_code", "summary")
         })
-        out, _ = self._ask(self.models["triage"], BILL_TRIAGE_SYSTEM, prompt, 200)
+        out, _ = self._ask(model or self.models["triage"], BILL_TRIAGE_SYSTEM, prompt, 300)
         out["relevant"] = bool(out.get("relevant"))
         out["areas"] = [a for a in (out.get("areas") or []) if a in self.areas]
         if out.get("topic") not in self.topics:

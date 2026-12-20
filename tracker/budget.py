@@ -37,6 +37,7 @@ class Budget:
         self.week = week_key(today)
         self.ledger: dict = store.load("spend.json", {})
         self.ceiling = self.limit
+        self.out_of_credit = False   # set when the Anthropic account runs dry mid-run
 
     @property
     def spent(self) -> float:
@@ -54,6 +55,8 @@ class Budget:
         return (tokens_in * pin + max_tokens * pout) / 1_000_000
 
     def affordable(self, model: str, prompt_chars: int, max_tokens: int) -> bool:
+        if self.out_of_credit:
+            return False
         return model in self.prices and self.spent + self.worst_case(model, prompt_chars, max_tokens) <= self.ceiling
 
     def record(self, model: str, usage: dict) -> float:

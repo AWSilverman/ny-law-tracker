@@ -159,9 +159,14 @@ def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print
         return record
 
     reported: dict = store.load("bills_reported.json", {})
+    # Proposed bills the AI could not screen last time, retried for up to three weeks.
+    retry: dict = store.load("bills_retry.json", {})
+    stale = (now - dt.timedelta(days=21)).date().isoformat()
+    retry = {k: v for k, v in retry.items() if v.get("from", "") >= stale}
     cap = int(config["models"]["max_bills_per_digest"])
     checked = {"changed_feed": 0, "search": 0, "bills_read": 0, "read_errors": 0, "first_error": None,
-               "with_events": 0, "candidates": 0}
+               "with_events": 0, "candidates": 0, "ai_errors": 0, "first_ai_error": None,
+               "official_summary": 0, "retried": len(retry)}
     record["checked"] = checked
     ids: dict[tuple[str, int], None] = {}
     feed_error = None
@@ -176,6 +181,11 @@ def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print
     checked["search"] = len(found)
     for i in found:
         ids[i] = None
+    retry_from: dict[tuple[str, int], str] = {}
+    for v in retry.values():
+        ident = (v["print_no"], int(v["session"]))
+        ids[ident] = None
+        retry_from[ident] = min(v["from"], retry_from.get(ident, v["from"]))
     if not ids and feed_error:
         record["error"] = f"Could not reach the Open Legislation API: {feed_error}"
         checked["first_error"] = feed_error[:300]
@@ -199,7 +209,8 @@ def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print
 
     candidates = []
     for b in bills:
-        evs = [e for e in events_in_window(b, since[:10], until[:10], leg["events"])
+        start = min(since[:10], retry_from.get((b["print_no"], int(b["session"])), since[:10]))
+        evs = [e for e in events_in_window(b, start, until[:10], leg["events"])
                if f"{b['print_no']}-{b['session']}:{e['kind']}" not in reported]
         if evs:
             checked["with_events"] += 1
@@ -210,33 +221,64 @@ def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print
     checked["candidates"] = len(candidates)
     record["screened"] = len(candidates)
     log(f"legislation: {len(candidates)} candidate(s) after the keyword screen")
-    # Signed laws first, so a tight budget goes to them.
-    candidates.sort(key=lambda be: EVENT_ORDER.index(be[1]["kind"]))
+    # Signed laws first, and among them the ones that look court-related, so a tight budget goes to them.
+    candidates.sort(key=lambda be: (EVENT_ORDER.index(be[1]["kind"]), not prefilter(be[0], config)))
 
     entries: list[dict] = []
     by_print: dict[tuple[str, str], dict] = {}
     unscreened = 0
     budget_hit = False
+    topics = list(leg.get("topics") or ["Other"])
+
+    def note_error(err) -> None:
+        checked["ai_errors"] += 1
+        checked["first_ai_error"] = checked["first_ai_error"] or str(err)[:300]
+
+    def keep_for_later(b, ev) -> None:
+        k = f"{b['print_no']}-{b['session']}:{ev['kind']}"
+        retry[k] = {"print_no": b["print_no"], "session": b["session"], "kind": ev["kind"],
+                    "from": retry.get(k, {}).get("from") or ev["date"]}
+
     for b, ev in candidates:
+        rkey = f"{b['print_no']}-{b['session']}:{ev['kind']}"
+        signed_kept = ev["kind"] == "signed" and leg.get("signed_all")
         # One entry for a Senate/Assembly pair at the same stage.
-        twin = next((by_print[(s, ev["kind"])] for s in b["same_as"] if (s, ev["kind"]) in by_print), None)
+        twin = next((by_print[(base_print(s), ev["kind"])] for s in b["same_as"]
+                     if (base_print(s), ev["kind"]) in by_print), None)
+        if not twin and any(f"{base_print(s)}-{b['session']}:{ev['kind']}" in reported for s in b["same_as"]):
+            # Its twin was already reported (in an earlier run): this is the same law, so skip it.
+            reported[rkey] = until[:10]
+            retry.pop(rkey, None)
+            continue
         if twin:
             twin["same_as"] = sorted(set(twin["same_as"]) | {b["print_no"]})
             reported[f"{b['print_no']}-{b['session']}:{ev['kind']}"] = until[:10]
             continue
-        if budget_hit:
-            unscreened += 1
-            continue
-        try:
-            tri = ai.triage_bill(b)
-        except BudgetExceeded as e:
-            log(f"  {e}; remaining bills not screened")
-            budget_hit = True
-            unscreened += 1
-            continue
-        except net.AIError as e:
-            log(f"  screen failed for {b['print_no']}: {e}")
-            continue
+        tri = None
+        if not budget_hit:
+            try:
+                tri = ai.triage_bill(b)
+            except BudgetExceeded as e:
+                log(f"  {e}; remaining bills not screened")
+                budget_hit = True
+            except net.AIError as e:
+                log(f"  screen failed for {b['print_no']}: {e}; trying the other model")
+                try:
+                    tri = ai.triage_bill(b, model=config["models"]["summary"])
+                except BudgetExceeded as e2:
+                    log(f"  {e2}; remaining bills not screened")
+                    budget_hit = True
+                except net.AIError as e2:
+                    log(f"  screen failed again for {b['print_no']}: {e2}")
+                    note_error(e2)
+        if tri is None:
+            if not signed_kept:
+                # A proposed bill nobody could screen: try it again next week rather than lose it.
+                unscreened += 1
+                keep_for_later(b, ev)
+                continue
+            # A signed law is always listed, with the Senate's own summary if the AI is unavailable.
+            tri = {"relevant": False, "areas": [], "topic": guess_topic(b, topics), "unscreened": True}
         court = tri["relevant"]
         if not court and not (ev["kind"] == "signed" and leg.get("signed_all")):
             continue
@@ -248,16 +290,25 @@ def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print
             except net.FetchError:
                 pass
         stage = _stage(ev)
+        official = False
         try:
+            if tri.get("unscreened"):
+                raise BudgetExceeded("not screened")
             # Court-system bills get the stronger model; other signed laws a shorter, cheaper write-up.
             summ = ai.summarize_bill(b, stage, tail, model=None if court else config["models"]["triage"])
         except BudgetExceeded as e:
-            log(f"  {e}; showing the official summary for {b['print_no']}")
-            budget_hit = True
+            if not tri.get("unscreened"):
+                log(f"  {e}; showing the official summary for {b['print_no']}")
+                budget_hit = True
             summ = {"takeaway": "", "what_it_does": b["summary"], "effective": None}
+            official = True
         except net.AIError as e:
             log(f"  summary failed for {b['print_no']}: {e}")
+            note_error(e)
             summ = {"takeaway": "", "what_it_does": b["summary"], "effective": None}
+            official = True
+        if official:
+            checked["official_summary"] += 1
         entry = {
             "print_no": b["print_no"], "session": b["session"], "url": bill_url(b["session"], b["print_no"]),
             "same_as": [s for s in b["same_as"]], "title": b["title"], "sponsor": b["sponsor"],
@@ -266,21 +317,41 @@ def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print
             "stage": stage, "areas": tri["areas"], "topic": tri.get("topic") or "Other",
             "takeaway": summ.get("takeaway") or "",
             "what_it_does": summ.get("what_it_does") or "", "effective": summ.get("effective"),
+            "official_summary": official,
         }
         entries.append(entry)
         by_print[(b["print_no"], ev["kind"])] = entry
-        reported[f"{b['print_no']}-{b['session']}:{ev['kind']}"] = until[:10]
+        reported[rkey] = until[:10]
+        retry.pop(rkey, None)
 
     # Keep the "already reported" list to about two years.
     old = (now - dt.timedelta(days=760)).date().isoformat()
     store.save("bills_reported.json", {k: v for k, v in reported.items() if v >= old})
+    store.save("bills_retry.json", {k: v for k, v in retry.items() if k not in reported})
     state["legislation_through"] = until
     store.save("state.json", state)
     record["entries"] = entries
     record["unscreened"] = unscreened
     record["budget_hit"] = budget_hit
+    record["retry_queued"] = len([k for k in retry if k not in reported])
+    record["out_of_credit"] = bool(getattr(getattr(ai, "budget", None), "out_of_credit", False))
     log(f"legislation: {len(entries)} relevant bill(s)")
     return record
+
+
+def base_print(print_no: str) -> str:
+    """S5998C -> S5998: the Senate lists a twin by its amended number, but bills are keyed by the base number."""
+    return re.sub(r"(?<=\d)[A-Z]$", "", print_no or "")
+
+
+def guess_topic(bill: dict, topics: list[str]) -> str:
+    """A topic for a bill the AI could not sort: the first topic whose words appear in its title or law."""
+    hay = f"{bill.get('title', '')} {bill.get('law_section', '')}".lower()
+    for t in topics:
+        words = [w[:6] for w in re.findall(r"[a-z]{5,}", t.lower())]
+        if any(w in hay for w in words):
+            return t
+    return topics[-1] if topics else "Other"
 
 
 def _stage(ev: dict) -> str:

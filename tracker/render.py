@@ -559,7 +559,10 @@ def decisions_body(rec: dict, case_types: list[str]) -> str:
     head = (f'<p class="eyebrow">Weekly digest · {escape(fmt_date(rec["generated"]))}</p>'
             f'<h1>Appellate decisions</h1>'
             f'<p class="meta">{len(entries)} decision{"s" if len(entries) != 1 else ""}{span} · {full} full write-ups{escape(left_txt)}</p>')
-    if rec.get("budget_hit"):
+    if rec.get("out_of_credit"):
+        head += ('<div class="notice">The Anthropic account ran out of credit during this run, so some decisions have only '
+                 'a one-line note. Add credit at console.anthropic.com; the next run picks up where this one stopped.</div>')
+    elif rec.get("budget_hit"):
         head += ('<div class="notice">The weekly cap was reached. Anything not yet sorted carries over to next week; '
                  'cases that qualified for a full write-up but missed it are marked below.</div>')
     moved = sorted((e for e in entries if std_status(e)),
@@ -600,7 +603,9 @@ def _bill_card(b: dict) -> str:
     meta = " · ".join(x for x in (b.get("sponsor"), b.get("law_section")) if x)
     tags = f'<span class="tag {"signed" if b["event"] == "signed" else ""}">{escape(b["stage"])}</span>'
     tags += "".join(f'<span class="tag area">{escape(a)}</span>' for a in b.get("areas", []))
-    rows = [("What it does", b.get("what_it_does")), ("Effective", b.get("effective"))]
+    rows = [("Official summary", b.get("what_it_does") or "The AI summary is unavailable; open the bill for its text.")
+            if b.get("official_summary") else ("What it does", b.get("what_it_does")),
+            ("Effective", b.get("effective"))]
     dl = "".join(f"<dt>{k}</dt><dd>{escape(v)}</dd>" for k, v in rows if v)
     return (f'<article class="card" id="b-{escape(bill_key(b))}"><a class="name" href="{escape(b["url"])}">{escape(_bill_numbers(b))}</a>'
             f'<div class="sub-meta">{escape(meta)}</div><div class="tags">{tags}</div>'
@@ -625,6 +630,17 @@ def legislation_body(rec: dict, areas: list[str], topics: list[str]) -> str:
             f'that would affect the court system.</p>'
             f'<p class="meta">{signed} signed into law · {proposed} proposed bill{"s" if proposed != 1 else ""} affecting the courts'
             f' · activity {escape(fmt_range(rec.get("range")))}</p>')
+    ck = rec.get("checked") or {}
+    if rec.get("out_of_credit"):
+        head += ('<div class="notice">The Anthropic account ran out of credit during this run. Signed laws after that point '
+                 'are listed with the Senate\'s own summary instead of an AI summary. Add credit at console.anthropic.com.</div>')
+    elif ck.get("ai_errors"):
+        head += (f'<div class="notice">The AI could not process {ck["ai_errors"]} bill{"s" if ck["ai_errors"] != 1 else ""} '
+                 f'({escape(ck.get("first_ai_error") or "unknown error")}). Signed laws among them are listed with the '
+                 'Senate\'s own summary.</div>')
+    if rec.get("retry_queued"):
+        head += (f'<div class="notice">{rec["retry_queued"]} proposed bill{"s" if rec["retry_queued"] != 1 else ""} could not be '
+                 'screened and will be tried again in the next run.</div>')
     if rec.get("error"):
         head += f'<div class="notice">{escape(rec["error"])}</div>'
     if rec.get("unscreened"):
