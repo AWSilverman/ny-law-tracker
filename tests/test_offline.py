@@ -104,7 +104,9 @@ class FakeAI:
         elif "Family Court" in text:
             cat = "family_court"
         rev = "reversed" in text
-        return {"category": cat, "case_type": "Real Property & Foreclosure" if "foreclosure" in text else "Torts & Personal Injury",
+        ctype = ("Criminal: Other" if cat == "criminal" else
+                 "Real Property & Foreclosure" if "foreclosure" in text else "Torts & Personal Injury")
+        return {"category": cat, "case_type": ctype,
                 "disposition": "reversed" if rev else "affirmed", "is_full_opinion": False,
                 "has_dissent": "dissents" in text, "sets_standard": False,
                 "one_line": f"One-line summary of {title}."}
@@ -120,11 +122,11 @@ class FakeAI:
                              "note": "Movants must show lack of notice." if "Sample" in title else ""}}
 
     def triage_bill(self, bill):
-        rel = "court of claims" in (bill["title"] + bill["law_section"]).lower()
-        return {"relevant": rel, "areas": ["Court of Claims"] if rel else [], "reason": "test",
-                "topic": "Court of Claims & Claims Against the State"}
+        rel = "court" in (bill["title"] + bill["law_section"]).lower()
+        return {"relevant": rel, "areas": ["Court system"] if rel else [], "reason": "test",
+                "topic": "Court of Claims & Claims Against the State" if rel else "Other"}
 
-    def summarize_bill(self, bill, stage, tail):
+    def summarize_bill(self, bill, stage, tail, model=None):
         eff = "This act shall take effect on the ninetieth day after it shall have become a law."
         return {"takeaway": "Extends the time to file a claim.", "what_it_does": "Amends section 10.",
                 "effective": eff if tail and ai_mod.appears_in(eff, tail) else None}
@@ -152,6 +154,8 @@ BILLS = {
                         "2026-12-01T11:00:00", [("2026-12-01", "REFERRED TO JUDICIARY")], same_as=["S200"]),
     "S400": bill_result("S400", "Designates a state bird", "Executive Law", "2026-12-02T09:00:00",
                         [("2026-12-02", "REFERRED TO RULES")]),
+    "S500": bill_result("S500", "Designates the state muffin", "Executive Law", "2025-02-01T09:00:00",
+                        [("2025-02-01", "REFERRED TO RULES"), ("2026-12-03", "SIGNED CHAP.700")]),
 }
 
 
@@ -215,9 +219,10 @@ class OfflineTests(unittest.TestCase):
         rec = courts.digest(CONFIG, self.store, FakeAI(), self.today, log=lambda *_: None)
         names = {e["name"]: e for e in rec["entries"]}
         self.assertEqual(set(names), {"Sample Realty LLC v Example Corp.", "Demo Bank, N.A. v Homeowner",
-                                      "Matter of Child A. (Parent B.)"})  # Family Court now included
+                                      "Matter of Child A. (Parent B.)", "People v Placeholder"})  # every decision
         self.assertEqual(names["Matter of Child A. (Parent B.)"]["category"], "family_court")
-        self.assertEqual(rec["excluded"], {"criminal": 1})
+        self.assertEqual(names["People v Placeholder"]["case_type"], "Criminal: Other")
+        self.assertEqual(rec["excluded"], {})
         sample = names["Sample Realty LLC v Example Corp."]
         self.assertIsNotNone(sample["full"])  # reversed + dissent => full write-up
         self.assertEqual(sample["decided"], "2026-12-03")
@@ -234,7 +239,7 @@ class OfflineTests(unittest.TestCase):
                 return super().triage_decision(title, court, text, model)
         courts.collect(CONFIG, self.store, self.today, log=lambda *_: None)
         rec = courts.digest(CONFIG, self.store, Flaky(), self.today, log=lambda *_: None)
-        self.assertEqual(len(rec["entries"]), 3)
+        self.assertEqual(len(rec["entries"]), 4)
         self.assertEqual(rec["carried_over"], 0)
 
     def test_same_day_digests_merge(self):
@@ -272,9 +277,15 @@ class OfflineTests(unittest.TestCase):
         by = {e["name"]: e for e in rec["entries"]}
         self.assertEqual(by["Sample Realty LLC v Example Corp."]["category"], "unsorted")
         self.assertIn("declined", by["Sample Realty LLC v Example Corp."]["error"])
-        self.assertNotIn("People v Placeholder", by)          # criminal title: left out
-        self.assertEqual(rec["excluded"].get("criminal"), 1)
+        self.assertEqual(by["People v Placeholder"]["category"], "unsorted")   # criminal cases covered too
         self.assertEqual(rec["carried_over"], 0)
+        # With criminal cases switched off in the settings, a criminal-titled case is left out instead.
+        cfg = json.loads(json.dumps(CONFIG)); cfg["courts"]["scope"]["exclude"] = ["criminal"]
+        store2 = Store(Path(self.tmp.name) / "second")
+        courts.collect(cfg, store2, self.today, log=lambda *_: None)
+        rec2 = courts.digest(cfg, store2, Refuses(), self.today, log=lambda *_: None)
+        self.assertNotIn("People v Placeholder", {e["name"] for e in rec2["entries"]})
+        self.assertEqual(rec2["excluded"].get("criminal"), 1)
 
     def test_new_standard_gets_full_writeup_even_when_affirmed(self):
         class Flags(FakeAI):
@@ -324,10 +335,68 @@ class OfflineTests(unittest.TestCase):
         self.assertIn("S200", by)  # introduced, with A300 merged in
         self.assertIn("A300", by["S200"]["same_as"])
         self.assertNotIn("A300", by)
-        self.assertNotIn("S400", by)  # screened out
+        self.assertNotIn("S400", by)  # introduced, not about the courts: left out
+        self.assertIn("S500", by)     # signed law, not about the courts: still reported
+        self.assertEqual(by["S500"]["areas"], [])
+        self.assertIn("Court system", by["S100"]["areas"])
         # A second run the same week reports nothing twice.
         rec2 = legislation.digest(CONFIG, self.store, FakeAI(), now + dt.timedelta(hours=1), key="k", log=lambda *_: None)
         self.assertEqual(rec2["entries"], [])
+
+    def test_twins_listed_by_amended_number_merge(self):
+        self.assertEqual(legislation.base_print("A1566B"), "A1566")
+        self.assertEqual(legislation.base_print("S900"), "S900")
+
+    def test_legislation_survives_ai_failures(self):
+        """A failed AI call must never drop a signed law, and an unscreened proposed bill is retried next run."""
+        class FlakyAI(FakeAI):
+            fail = True
+            def triage_bill(self, bill, model=None):
+                if self.fail:
+                    raise net.AIError("HTTP 400: something went wrong")
+                return FakeAI.triage_bill(self, bill)
+        now = dt.datetime(2026, 12, 5, 7, 0)
+        rec = legislation.digest(CONFIG, self.store, FlakyAI(), now, key="k", log=lambda *_: None)
+        by = {e["print_no"]: e for e in rec["entries"]}
+        self.assertIn("S100", by)                       # signed laws are still listed...
+        self.assertIn("S500", by)
+        self.assertTrue(by["S100"]["official_summary"])  # ...with the Senate's own summary
+        self.assertNotIn("S200", by)                     # the proposed bill could not be screened
+        self.assertEqual(rec["retry_queued"], 2)        # S200 and its Assembly twin A300
+        self.assertGreater(rec["checked"]["ai_errors"], 0)
+        self.assertIn("something went wrong", rec["checked"]["first_ai_error"])
+        # Next week the AI works again: the queued bill is screened even though its date is now outside the window.
+        good = FlakyAI(); good.fail = False
+        rec2 = legislation.digest(CONFIG, self.store, good, now + dt.timedelta(days=7), key="k", log=lambda *_: None)
+        by2 = {e["print_no"]: e for e in rec2["entries"]}
+        self.assertIn("S200", by2)
+        self.assertNotIn("S100", by2)                    # signed laws are not reported twice
+        self.assertEqual(rec2["retry_queued"], 0)
+
+    def test_out_of_credit_stops_ai_but_keeps_signed_laws(self):
+        from tracker.budget import Budget
+        orig = net.claude
+        calls = []
+        def broke(model, system, prompt, **kw):
+            calls.append(model)
+            raise net.CreditError("HTTP 400: Your credit balance is too low to access the Anthropic API.")
+        net.claude = broke
+        try:
+            budget = Budget(CONFIG, self.store, self.today)
+            bot = ai_mod.AI(CONFIG, "k", budget)
+            rec = legislation.digest(CONFIG, self.store, bot, dt.datetime(2026, 12, 5, 7, 0), key="k", log=lambda *_: None)
+        finally:
+            net.claude = orig
+        by = {e["print_no"]: e for e in rec["entries"]}
+        self.assertTrue(rec["out_of_credit"])
+        self.assertIn("S100", by)
+        self.assertIn("S500", by)
+        self.assertEqual(len(calls), 1)                  # one failed call, then no more attempts
+        self.store.save_week("legislation", "2026-12-05", rec)
+        render.write_site(self.store, CONFIG)
+        page_ = (self.store.docs / "legislation.html").read_text()
+        self.assertIn("ran out of credit", page_)
+        self.assertIn("Official summary", page_)
 
     def test_render(self):
         courts.collect(CONFIG, self.store, self.today, log=lambda *_: None)
@@ -342,11 +411,15 @@ class OfflineTests(unittest.TestCase):
         home = (docs / "index.html").read_text()
         self.assertIn('class="masthead">Hear Ye<em>!</em>', home)
         self.assertIn("The Weekly New York Appellate Digest", home)
+        self.assertIn('class="brand-name">Hear Ye<em>!</em>', home)                 # header masthead on every page
+        self.assertIn('apple-mobile-web-app-title" content="Hear Ye!"', home)
         self.assertIn("New standard", home)                                    # standard badge on key decisions
         self.assertIn('href="decisions.html#court-of-appeals"', home)
         self.assertIn('href="decisions.html#third-department"', home)
         self.assertIn("Sample Realty LLC v Example Corp.", home)           # key decision on the landing page
         self.assertIn('action="search.html"', home)
+        self.assertIn("civil, criminal, Family Court, Court of Claims and more", home)
+        self.assertIn("bills signed into law", home)
         dec = (docs / "decisions.html").read_text()
         order = [dec.index(f'id="{s_}"') for s_ in ("court-of-appeals", "first-department", "second-department",
                                                      "third-department", "fourth-department")]
@@ -358,7 +431,7 @@ class OfflineTests(unittest.TestCase):
         self.assertIn('id="third-department-torts-personal-injury"', dec)      # case-type anchor inside a court
         self.assertIn("2026 NY Slip Op 07001", dec)
         self.assertIn("Reversed", dec)
-        self.assertNotIn("People v Placeholder", dec)
+        self.assertIn("People v Placeholder", dec)                             # criminal decisions now covered
         self.assertIn("Matter of Child A.", dec)
         leg = (docs / "legislation.html").read_text()
         self.assertIn("S200 / A300", leg)
@@ -373,7 +446,7 @@ class OfflineTests(unittest.TestCase):
         self.assertIn("S100-2025", {r["k"] for r in idx["b"]})
         manifest = json.loads((docs / "manifest.webmanifest").read_text())
         self.assertEqual(manifest["display"], "standalone")
-        self.assertEqual(manifest["short_name"], "Hear Ye")
+        self.assertEqual(manifest["short_name"], "Hear Ye!")
         for icon in manifest["icons"]:
             self.assertTrue((docs / icon["src"]).exists(), icon["src"])
         self.assertIn('rel="apple-touch-icon" href="icons/apple-touch-icon.png"', home)
@@ -397,7 +470,7 @@ def fake_claude(model, system, prompt, *, api_key, max_tokens=1500, retries=5):
     elif "Summarize this" in prompt:
         reply = {"takeaway": "T.", "background": "B.", "holding": "H.", "quote": None, "dissent": None, "authorities": []}
     elif "A bill is relevant only if" in prompt:
-        reply = {"relevant": "court of claims" in prompt.lower(), "areas": ["Court of Claims"], "reason": "x",
+        reply = {"relevant": "court of claims" in prompt.lower(), "areas": ["Court system"], "reason": "x",
                  "topic": "Court of Claims & Claims Against the State"}
     else:
         reply = {"takeaway": "T.", "what_it_does": "W.", "effective": None}
