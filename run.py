@@ -65,6 +65,17 @@ def cmd_collect(config, store, now):
     return 0 if report["feeds"] or report["index_pages"] else 1
 
 
+def digest_date(store, today: dt.date) -> str:
+    """The date a digest is filed under. A catch-up run the day after a digest (say, Sunday after the
+    Saturday run) adds to that digest's page instead of starting a new, nearly empty one."""
+    latest = store.weeks("decisions")[:1] + store.weeks("legislation")[:1]
+    if latest:
+        last = max(latest)
+        if 0 <= (today - dt.date.fromisoformat(last)).days <= 1:
+            return last
+    return today.isoformat()
+
+
 def cmd_digest(config, store, now):
     key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not key:
@@ -73,7 +84,7 @@ def cmd_digest(config, store, now):
     budget = Budget(config, store, now.date())
     print(f"budget: ${budget.spent:.2f} of ${budget.limit:.2f} already spent in week {budget.week}")
     ai = AI(config, key, budget)
-    week = now.date().isoformat()
+    week = digest_date(store, now.date())
     courts.collect(config, store, now.date())
 
     # Decisions may use the budget minus the legislation reserve; legislation may use the rest.
