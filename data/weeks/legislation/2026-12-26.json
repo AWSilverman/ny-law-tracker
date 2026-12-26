@@ -1,0 +1,363 @@
+{
+ "budget_hit": false,
+ "checked": {
+  "ai_errors": 3,
+  "bills_read": 604,
+  "candidates": 53,
+  "changed_feed": 600,
+  "first_ai_error": "unreadable reply: no JSON object in reply",
+  "first_error": null,
+  "official_summary": 1,
+  "read_errors": 0,
+  "retried": 4,
+  "search": 294,
+  "with_events": 299
+ },
+ "entries": [
+  {
+   "areas": [],
+   "chapter": "595",
+   "effective": null,
+   "event": "signed",
+   "event_date": "2026-12-23",
+   "law_section": "Environmental Conservation Law",
+   "official_summary": true,
+   "print_no": "A11560",
+   "same_as": [
+    "S10642"
+   ],
+   "session": 2025,
+   "sponsor": "Didi Barrett",
+   "stage": "Signed Dec 23, 2026, Chapter 595",
+   "status": "Signed by Governor",
+   "takeaway": "",
+   "title": "Enacts the responsible data center development act",
+   "topic": "Environment & Energy",
+   "url": "https://www.nysenate.gov/legislation/bills/2025/A11560",
+   "what_it_does": "Places a one year moratorium on the issuance of data center permits; requires utilities to establish an independent classification of service for large data centers; sets energy efficiency goals for data centers; provides for benefits for host communities; sets labor standards for the construction of data centers."
+  },
+  {
+   "areas": [
+    "Court system"
+   ],
+   "chapter": null,
+   "effective": null,
+   "event": "introduced",
+   "event_date": "2026-12-21",
+   "law_section": "Family Court Act",
+   "official_summary": false,
+   "print_no": "S39",
+   "same_as": [],
+   "session": 2027,
+   "sponsor": "Monica Martinez",
+   "stage": "Introduced Dec 21, 2026",
+   "status": "In Senate Committee",
+   "takeaway": "Under this bill, the county probation department would be allowed to apply for a temporary order of protection as part of the adjustment process under the Family Court Act.",
+   "title": "Relates to temporary orders of protection",
+   "topic": "Family & Children",
+   "url": "https://www.nysenate.gov/legislation/bills/2027/S39",
+   "what_it_does": "The bill amends section 304.2 of the Family Court Act, which relates to temporary orders of protection. According to the summary, it provides that the county probation department may apply for a temporary order of protection as part of the adjustment process. The sponsor's memo is blank, so no further detail on its provisions, purpose, or justification is available in the materials."
+  },
+  {
+   "areas": [
+    "Court system"
+   ],
+   "chapter": null,
+   "effective": null,
+   "event": "introduced",
+   "event_date": "2026-12-21",
+   "law_section": "Civil Practice Law and Rules",
+   "official_summary": false,
+   "print_no": "S34",
+   "same_as": [],
+   "session": 2027,
+   "sponsor": "Julia Salazar",
+   "stage": "Introduced Dec 21, 2026",
+   "status": "In Senate Committee",
+   "takeaway": "Courts would no longer impose most surcharges and fees, would have to assess a person's ability to pay before imposing any fine, and could not jail anyone for nonpayment, while existing unpaid surcharges, fees, warrants and related civil judgments would be vacated.",
+   "title": "Eliminates court surcharges and fees; repealer",
+   "topic": "Sentencing, Corrections & Parole",
+   "url": "https://www.nysenate.gov/legislation/bills/2027/S34",
+   "what_it_does": "Part A eliminates certain court surcharges and fees and probation and parole surcharges and fees, and removes the requirement that a person be financially able to comply with restitution (and certain surcharges or fees) to receive a merit termination or discharge of sentence. Part B requires courts to make an individualized assessment of financial ability to pay before imposing a fine. Part C ends incarceration as a remedy for failure to pay a fine, surcharge or fee, lifts and vacates warrants issued solely on that basis, and ends existing sentences based on it. Part D vacates unsatisfied civil judgments entered solely for failure to timely pay a surcharge or fee. Part E bars collecting fines, restitution or reparation from incarcerated persons' funds and bars payment of fines, mandatory surcharges, certain fees, restitution, reparation or forfeitures from prisoners' earnings. Part F vacates existing unpaid surcharges and fees (including DNA databank, crime victim assistance, sex offender registration and supplemental sex offender victim fees, and probation or parole supervision fees) and repeals provisions restricting remission of such fees."
+  },
+  {
+   "areas": [
+    "Court system"
+   ],
+   "chapter": null,
+   "effective": null,
+   "event": "introduced",
+   "event_date": "2026-12-21",
+   "law_section": "Civil Practice Law and Rules",
+   "official_summary": false,
+   "print_no": "A33",
+   "same_as": [],
+   "session": 2027,
+   "sponsor": "Jeffrey Dinowitz",
+   "stage": "Introduced Dec 21, 2026",
+   "status": "In Assembly Committee",
+   "takeaway": "Under this bill, in personal injury, medical, dental, or podiatric malpractice, and wrongful death actions, a party could not conduct ex-parte interviews of the other party's treating physicians or health care providers.",
+   "title": "Enacts the \"patient privacy protection act\"",
+   "topic": "Civil Practice & Procedure",
+   "url": "https://www.nysenate.gov/legislation/bills/2027/A33",
+   "what_it_does": "The bill enacts the \"patient privacy protection act\" by amending CPLR 3102. It prohibits ex-parte interviews of the other party's treating physicians or health care providers in personal injury, medical, dental or podiatric malpractice, and wrongful death actions. The materials provided include no sponsor's memo text and no further detail on the bill's mechanics, so no other provisions can be described."
+  },
+  {
+   "areas": [
+    "Court system"
+   ],
+   "chapter": null,
+   "effective": null,
+   "event": "introduced",
+   "event_date": "2026-12-22",
+   "law_section": "Penal Law",
+   "official_summary": false,
+   "print_no": "S84",
+   "same_as": [],
+   "session": 2027,
+   "sponsor": "Patrick M. Gallivan",
+   "stage": "Introduced Dec 22, 2026",
+   "status": "In Senate Committee",
+   "takeaway": "The bill would add a new Penal Law offense, doxing a police officer, peace officer, or state officer, and would amend Criminal Procedure Law provisions so that bail must be posted for the offense.",
+   "title": "Establishes the crime of doxing a police officer, peace officer, or state officer",
+   "topic": "Criminal Law & Procedure",
+   "url": "https://www.nysenate.gov/legislation/bills/2027/S84",
+   "what_it_does": "It adds Penal Law §240.34, which criminalizes knowingly making restricted personal information about a police officer, peace officer, state officer, or an immediate family member publicly available, either with intent to threaten, intimidate, or incite a crime of violence against them, or with intent and knowledge that the information will be used to threaten, intimidate, or facilitate a crime of violence. It amends Criminal Procedure Law §§510.10, 530.20 and 530.40, and the summary states that the bill requires the posting of bail. The materials provided do not specify the offense classification, penalties, or the definition of 'restricted personal information'."
+  },
+  {
+   "areas": [
+    "Court system"
+   ],
+   "chapter": null,
+   "effective": null,
+   "event": "introduced",
+   "event_date": "2026-12-22",
+   "law_section": "Criminal Procedure Law",
+   "official_summary": false,
+   "print_no": "S85",
+   "same_as": [],
+   "session": 2027,
+   "sponsor": "Patrick M. Gallivan",
+   "stage": "Introduced Dec 22, 2026",
+   "status": "In Senate Committee",
+   "takeaway": "Under this bill, an application could be made to a court for an order that a witness or prospective witness over the age of seventy-five be examined conditionally under oath, so that the testimony may be received into evidence at later proceedings in or related to the action.",
+   "title": "Relates to the examination of witnesses",
+   "topic": "Criminal Law & Procedure",
+   "url": "https://www.nysenate.gov/legislation/bills/2027/S85",
+   "what_it_does": "The bill amends Criminal Procedure Law §660.20, which concerns the conditional examination of witnesses. It permits an application for an order that a witness or prospective witness who is over seventy-five be examined conditionally under oath. The resulting testimony may be received into evidence at subsequent proceedings in or related to the action. The materials provided do not include the bill text or a sponsor's memo, so further details of the procedure, standards, or required findings are not stated."
+  },
+  {
+   "areas": [
+    "Court system"
+   ],
+   "chapter": null,
+   "effective": null,
+   "event": "introduced",
+   "event_date": "2026-12-22",
+   "law_section": "Penal Law",
+   "official_summary": false,
+   "print_no": "S96",
+   "same_as": [],
+   "session": 2027,
+   "sponsor": "Patrick M. Gallivan",
+   "stage": "Introduced Dec 22, 2026",
+   "status": "In Senate Committee",
+   "takeaway": "The bill would add a new Penal Law crime, aggravated offering of a false accusation against a police officer, and amend the Criminal Procedure Law so that bail must be posted for it.",
+   "title": "Establishes the crime of aggravated offering of a false accusation against a police officer",
+   "topic": "Criminal Law & Procedure",
+   "url": "https://www.nysenate.gov/legislation/bills/2027/S96",
+   "what_it_does": "It adds Penal Law §240.64, which makes it a crime to report to a law enforcement officer or agency, by word or action, wrongdoing by a police officer or peace officer in the performance of official duties, when the person knows the information reported is false or baseless. It amends Criminal Procedure Law §§510.10, 530.20 and 530.40, and the summary says these amendments require the posting of bail. The materials provided do not give the offense classification, the penalties, or the details of the bail provisions, and the sponsor's memo is blank."
+  },
+  {
+   "areas": [
+    "Court system"
+   ],
+   "chapter": null,
+   "effective": null,
+   "event": "introduced",
+   "event_date": "2026-12-22",
+   "law_section": "Family Court Act",
+   "official_summary": false,
+   "print_no": "S116",
+   "same_as": [],
+   "session": 2027,
+   "sponsor": "Roxanne J. Persaud",
+   "stage": "Introduced Dec 22, 2026",
+   "status": "In Senate Committee",
+   "takeaway": "The bill would authorize expedited settlement conference processes for establishing child support orders, available where both parties voluntarily agree to use the process.",
+   "title": "Authorizes expedited settlement conference processes for establishing child support orders",
+   "topic": "Family & Children",
+   "url": "https://www.nysenate.gov/legislation/bills/2027/S116",
+   "what_it_does": "The bill amends section 439-a of the Family Court Act to authorize expedited settlement conference processes in proceedings to establish child support orders. According to the summary, the process applies only where both parties voluntarily agree to it. The sponsor's memo is empty and the materials provided do not describe further procedural details."
+  },
+  {
+   "areas": [
+    "Court system"
+   ],
+   "chapter": null,
+   "effective": null,
+   "event": "introduced",
+   "event_date": "2026-12-22",
+   "law_section": "Penal Law",
+   "official_summary": false,
+   "print_no": "S125",
+   "same_as": [],
+   "session": 2027,
+   "sponsor": "Patrick M. Gallivan",
+   "stage": "Introduced Dec 22, 2026",
+   "status": "In Senate Committee",
+   "takeaway": "The bill would raise the designation of certain offenses relating to unlawfully fleeing a police officer and make those offenses eligible for bail, which affects how courts set securing orders in those cases.",
+   "title": "Increases the designation of certain offenses relating to unlawfully fleeing a police officer and makes such offenses eligible for bail",
+   "topic": "Criminal Law & Procedure",
+   "url": "https://www.nysenate.gov/legislation/bills/2027/S125",
+   "what_it_does": "According to the bill materials, it amends Penal Law §§270.25, 270.30 and 270.35 to increase the designation of certain offenses relating to unlawfully fleeing a police officer. It also amends Criminal Procedure Law §§510.10, 530.20 and 530.40 to make those offenses eligible for bail. The sponsor's memo is empty, and the materials give no further detail on the specific classifications or penalties."
+  },
+  {
+   "areas": [
+    "Court system"
+   ],
+   "chapter": null,
+   "effective": null,
+   "event": "introduced",
+   "event_date": "2026-12-22",
+   "law_section": "Criminal Procedure Law",
+   "official_summary": false,
+   "print_no": "A93",
+   "same_as": [],
+   "session": 2027,
+   "sponsor": "Monique Chandler-Waterman",
+   "stage": "Introduced Dec 22, 2026",
+   "status": "In Assembly Committee",
+   "takeaway": "Under the bill, any period during which a defendant is immune from prosecution or civil suit because he or she holds the office of President of the United States would not count toward the time limits for starting those criminal or civil actions.",
+   "title": "Relates to enacting the New York no citizen is above the law act",
+   "topic": "Criminal Law & Procedure",
+   "url": "https://www.nysenate.gov/legislation/bills/2027/A93",
+   "what_it_does": "The bill, titled the \"New York no citizen is above the law act,\" amends Criminal Procedure Law §30.10 and adds a new CPLR §207-a. According to the summary, the period of immunity that a defendant is entitled to by virtue of holding the presidency would be excluded when calculating the time limitation for commencing a criminal or civil action. The sponsor's memo is blank, and the materials provided give no further detail on the bill's text or its operation."
+  },
+  {
+   "areas": [
+    "Court system"
+   ],
+   "chapter": null,
+   "effective": null,
+   "event": "introduced",
+   "event_date": "2026-12-23",
+   "law_section": "New York City Civil Court Act",
+   "official_summary": false,
+   "print_no": "S154",
+   "same_as": [],
+   "session": 2027,
+   "sponsor": "Jamaal Bailey",
+   "stage": "Introduced Dec 23, 2026",
+   "status": "In Senate Committee",
+   "takeaway": "The bill would add §2105 to the New York City Civil Court Act so that certain civil court documents must be given to parties in their native language, and parties would have to demonstrate that they understand the nature and effect of those documents.",
+   "title": "Requires certain civil court documents to be provided to parties in their native language",
+   "topic": "Civil Practice & Procedure",
+   "url": "https://www.nysenate.gov/legislation/bills/2027/S154",
+   "what_it_does": "According to the bill's title and summary, it adds a new section, §2105, to the New York City Civil Court Act. It requires certain civil court documents to be provided to parties in their native language and requires parties to demonstrate their understanding of the nature and effect of such documents. The materials provided do not say which documents are covered, how understanding must be demonstrated, or how the requirements would be enforced, and the sponsor's memo is blank."
+  },
+  {
+   "areas": [
+    "Court system"
+   ],
+   "chapter": null,
+   "effective": null,
+   "event": "introduced",
+   "event_date": "2026-12-23",
+   "law_section": "Family Court Act",
+   "official_summary": false,
+   "print_no": "S160",
+   "same_as": [],
+   "session": 2027,
+   "sponsor": "Jamaal Bailey",
+   "stage": "Introduced Dec 23, 2026",
+   "status": "In Senate Committee",
+   "takeaway": "The bill would amend the Family Court Act and the Criminal Procedure Law to change the procedures law enforcement must follow when interrogating children in custody and when taking juveniles and 16- and 17-year-olds into custody.",
+   "title": "Relates to procedures required for the custodial interrogation of children",
+   "topic": "Criminal Law & Procedure",
+   "url": "https://www.nysenate.gov/legislation/bills/2027/S160",
+   "what_it_does": "According to the title and summary, the bill amends Family Court Act §§305.2 and 724 and Criminal Procedure Law §§140.20, 140.27 and 140.40. It provides additional protections for the custodial interrogation of children and amends the procedures for taking juveniles and sixteen and seventeen year olds into custody. The materials provided do not describe the specific requirements, and the sponsor's memo is blank."
+  },
+  {
+   "areas": [
+    "Court system"
+   ],
+   "chapter": null,
+   "effective": null,
+   "event": "introduced",
+   "event_date": "2026-12-23",
+   "law_section": "Penal Law",
+   "official_summary": false,
+   "print_no": "A141",
+   "same_as": [],
+   "session": 2027,
+   "sponsor": "Pamela J. Hunter",
+   "stage": "Introduced Dec 23, 2026",
+   "status": "In Assembly Committee",
+   "takeaway": "Bill A141 would replace the existing criminal forfeiture process in Article 480 of the Penal Law with a new \"criminal forfeiture process act\" governing the criminal forfeiture of certain property in certain instances.",
+   "title": "Enacts the \"criminal forfeiture process act\"; repealer",
+   "topic": "Criminal Law & Procedure",
+   "url": "https://www.nysenate.gov/legislation/bills/2027/A141",
+   "what_it_does": "The bill repeals the current Article 480 of the Penal Law and adds a new Article 480 (sections 480.00 through 480.175) enacting the \"criminal forfeiture process act.\" It also amends sections 690.10 and 690.55 of the Criminal Procedure Law. The materials provided do not include the bill text or a sponsor's memo, so the specific procedures, standards, and property covered are not stated."
+  },
+  {
+   "areas": [
+    "Court system"
+   ],
+   "chapter": null,
+   "effective": null,
+   "event": "introduced",
+   "event_date": "2026-12-23",
+   "law_section": "Criminal Procedure Law",
+   "official_summary": false,
+   "print_no": "A151",
+   "same_as": [],
+   "session": 2027,
+   "sponsor": "Phil Steck",
+   "stage": "Introduced Dec 23, 2026",
+   "status": "In Assembly Committee",
+   "takeaway": "Under this bill, a court would have to order a presentencing forensic psychological evaluation of a principal convicted of certain animal cruelty offenses, receive a report based on that evaluation, and require the person to attend treatment based on the report.",
+   "title": "Requires principals convicted of certain animal cruelty offenses undergo a presentencing forensic psychological evaluation and a report be submitted to the court based on such evaluation and to attend treatment",
+   "topic": "Criminal Law & Procedure",
+   "url": "https://www.nysenate.gov/legislation/bills/2027/A151",
+   "what_it_does": "The bill adds CPL §390.25 and Penal Law §60.14 for criminal cases, and Family Court Act §§347.2 and 353.8, which apply the requirement in juvenile delinquency proceedings. It requires that a principal convicted of certain animal cruelty offenses undergo a presentencing forensic psychological evaluation and that a report based on the evaluation be submitted to the court. Based on that report, the person is to attend counseling, humane education, a rehabilitation program, or other such treatment. The materials provided do not list which animal cruelty offenses are covered, and the sponsor's memo is blank."
+  },
+  {
+   "areas": [
+    "Court system"
+   ],
+   "chapter": null,
+   "effective": null,
+   "event": "introduced",
+   "event_date": "2026-12-22",
+   "law_section": "Criminal Procedure Law",
+   "official_summary": false,
+   "print_no": "S109",
+   "same_as": [],
+   "session": 2027,
+   "sponsor": "Zellnor Myrie",
+   "stage": "Introduced Dec 22, 2026",
+   "status": "In Senate Committee",
+   "takeaway": "Bill S109 would amend the Criminal Procedure Law to let defendants move to vacate a judgment because of a change in law, and to let such motions be filed at any time after a judgment entered following trial or plea.",
+   "title": "Relates to motions to vacate judgment; repealer",
+   "topic": "Criminal Law & Procedure",
+   "url": "https://www.nysenate.gov/legislation/bills/2027/S109",
+   "what_it_does": "The bill adds new sections 440.00 and 440.11 and amends sections 440.10, 440.20, 440.30 and 450.10 of the Criminal Procedure Law, and repeals subdivision 5 of section 450.10. According to its summary, it authorizes motions to vacate judgment based on a change in law, permits those motions to be filed at any time after entry of a judgment obtained at trial or by plea, and addresses the requirements of discovery. The sponsor's memo is blank, and the materials provided do not explain the specific standards, procedures or effects of these provisions."
+  }
+ ],
+ "error": null,
+ "generated": "2026-12-26",
+ "out_of_credit": false,
+ "range": [
+  "2026-12-20",
+  "2026-12-26"
+ ],
+ "retry_queued": 5,
+ "screened": 53,
+ "spend": {
+  "limit": 2.5,
+  "spent": 1.9158,
+  "week": "2026-W52"
+ },
+ "unscreened": 2
+}

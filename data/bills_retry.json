@@ -11,6 +11,12 @@
   "print_no": "S12",
   "session": 2027
  },
+ "S124-2027:introduced": {
+  "from": "2026-12-22",
+  "kind": "introduced",
+  "print_no": "S124",
+  "session": 2027
+ },
  "S23-2027:introduced": {
   "from": "2026-12-18",
   "kind": "introduced",
