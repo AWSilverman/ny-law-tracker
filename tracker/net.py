@@ -129,7 +129,9 @@ def claude(model: str, system: str, prompt: str, *, api_key: str, max_tokens: in
             if data.get("stop_reason") == "refusal":
                 # Some decisions describe abuse or violence in detail; the model can decline to process them.
                 raise RefusalError("the AI declined to process this text", data.get("usage") or {})
-            return text, data.get("usage") or {}
+            usage = dict(data.get("usage") or {})
+            usage["stop_reason"] = data.get("stop_reason")   # "max_tokens" means the reply was cut off
+            return text, usage
         except urllib.error.HTTPError as e:
             detail = e.read().decode("utf-8", "replace")[:300]
             last = AIError(f"HTTP {e.code}: {detail}")

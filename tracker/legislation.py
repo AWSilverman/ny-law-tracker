@@ -324,6 +324,9 @@ def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print
         reported[rkey] = until[:10]
         retry.pop(rkey, None)
 
+    if not budget_hit and key:
+        checked["upgraded"] = upgrade_official(config, store, ai, key, ua, topics, log)
+
     # Keep the "already reported" list to about two years.
     old = (now - dt.timedelta(days=760)).date().isoformat()
     store.save("bills_reported.json", {k: v for k, v in reported.items() if v >= old})
@@ -337,6 +340,48 @@ def digest(config: dict, store, ai, now: dt.datetime, key: str | None, log=print
     record["out_of_credit"] = bool(getattr(getattr(ai, "budget", None), "out_of_credit", False))
     log(f"legislation: {len(entries)} relevant bill(s)")
     return record
+
+
+def upgrade_official(config: dict, store, ai, key: str, ua: str, topics: list[str], log,
+                     weeks: int = 4, limit: int = 200) -> int:
+    """Replace the Senate's own summary with an AI summary for signed laws in recent digests that were
+    listed that way because the AI was unavailable. Stops quietly at the weekly cap; the rest wait a week."""
+    done = 0
+    for week in store.weeks("legislation")[:weeks]:
+        rec = store.load_week("legislation", week)
+        changed = False
+        for e in rec.get("entries", []):
+            if not e.get("official_summary") or done >= limit:
+                continue
+            try:
+                full = net.openleg(f"/bills/{e['session']}/{e['print_no']}", key=key, user_agent=ua)
+                b = flatten_bill(full.get("result") or {})
+            except net.FetchError:
+                continue
+            try:
+                tri = ai.triage_bill(b)
+                court = tri["relevant"]
+                tail = (b.get("full_text") or "")[-3000:] or None
+                summ = ai.summarize_bill(b, e.get("stage") or "Signed into law", tail,
+                                         model=None if court else config["models"]["triage"])
+            except BudgetExceeded:
+                if changed:
+                    store.save_week("legislation", week, rec)
+                log(f"legislation: upgraded {done} earlier summaries before the weekly cap")
+                return done
+            except net.AIError as err:
+                log(f"  upgrade failed for {e['print_no']}: {err}")
+                continue
+            e.update({"areas": tri["areas"], "topic": tri.get("topic") or e.get("topic") or guess_topic(b, topics),
+                      "takeaway": summ.get("takeaway") or "", "what_it_does": summ.get("what_it_does") or b["summary"],
+                      "effective": summ.get("effective"), "official_summary": False})
+            changed = True
+            done += 1
+        if changed:
+            store.save_week("legislation", week, rec)
+    if done:
+        log(f"legislation: upgraded {done} earlier summaries")
+    return done
 
 
 def base_print(print_no: str) -> str:

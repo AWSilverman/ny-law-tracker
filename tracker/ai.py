@@ -100,7 +100,7 @@ Summary: {summary}
 
 Topics: {topics}
 
-A bill is relevant only if it would change law or practice within an area, not merely mention a court or agency in passing.
+A bill is relevant only if it would change law or practice within an area, not merely mention a court or agency in passing. If the summary is blank, decide from the title and law section.
 Reply with: {{"relevant": true, "areas": ["zero or more area names, exactly as written above"], "topic": "the one topic above that fits best", "reason": "under 15 words"}}"""
 
 BILL_SUMMARY_SYSTEM = (
@@ -163,10 +163,11 @@ class AI:
              fallback: str | None = None) -> tuple[dict, str]:
         """Ask one model for JSON, within budget. Uses `fallback` if `model` would break the cap.
         Raises BudgetExceeded when neither fits. Returns (parsed reply, model used)."""
+        system = system + " Start your reply with { and end it with }; write nothing before or after the JSON."
         chars = len(system) + len(prompt)
         options = [model] + ([fallback] if fallback and fallback != model and self.budget.fallback else [])
         last: Exception | None = None
-        for _ in range(2):
+        for _ in range(3):
             use = next((m for m in options if self.budget.affordable(m, chars, max_tokens)), None)
             if use is None:
                 if self.budget.out_of_credit:
@@ -185,7 +186,10 @@ class AI:
             try:
                 return net.parse_json_reply(reply), use
             except ValueError as e:
-                last = e
+                stop = usage.get("stop_reason")
+                last = f"{e} (stopped: {stop}; reply began {reply[:80]!r})"
+                if stop == "max_tokens":
+                    max_tokens = min(max_tokens * 2, 4096)   # cut off: try again with room to finish
         raise net.AIError(f"unreadable reply: {last}")
 
     # -- decisions --
@@ -196,7 +200,7 @@ class AI:
             dissent_hits=len(re.findall(r"\bdissent", text, re.I)),
             words=len(text.split()), case_types=" | ".join(self.case_types),
         )
-        out, _ = self._ask(model or self.models["triage"], TRIAGE_SYSTEM, prompt, 400,
+        out, _ = self._ask(model or self.models["triage"], TRIAGE_SYSTEM, prompt, 800,
                            fallback=self.models["triage"] if model else None)
         if out.get("category") not in DECISION_CATEGORIES:
             out["category"] = "other"
@@ -212,7 +216,7 @@ class AI:
 
     def summarize_decision(self, title: str, court: str, text: str) -> dict:
         prompt = SUMMARY_PROMPT.format(title=title, court=court, text=text[:120_000])
-        out, used = self._ask(self.models["summary"], SUMMARY_SYSTEM, prompt, 1200,
+        out, used = self._ask(self.models["summary"], SUMMARY_SYSTEM, prompt, 2000,
                               fallback=self.models["triage"])
         out["model"] = used
         out["economy"] = used != self.models["summary"]
@@ -236,7 +240,7 @@ class AI:
                                            topics=" | ".join(self.topics), **{
             k: bill.get(k) or "" for k in ("print_no", "session", "title", "law_section", "law_code", "summary")
         })
-        out, _ = self._ask(model or self.models["triage"], BILL_TRIAGE_SYSTEM, prompt, 300)
+        out, _ = self._ask(model or self.models["triage"], BILL_TRIAGE_SYSTEM, prompt, 600)
         out["relevant"] = bool(out.get("relevant"))
         out["areas"] = [a for a in (out.get("areas") or []) if a in self.areas]
         if out.get("topic") not in self.topics:
@@ -258,7 +262,7 @@ class AI:
             **{k: bill.get(k) or "" for k in (
                 "print_no", "session", "title", "act_clause", "law_section", "law_code", "sponsor", "summary")},
         )
-        out, used = self._ask(model or self.models["summary"], BILL_SUMMARY_SYSTEM, prompt, 700,
+        out, used = self._ask(model or self.models["summary"], BILL_SUMMARY_SYSTEM, prompt, 1500,
                               fallback=self.models["triage"])
         out["model"] = used
         out["economy"] = used != self.models["summary"]
