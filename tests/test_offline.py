@@ -398,6 +398,49 @@ class OfflineTests(unittest.TestCase):
         self.assertIn("ran out of credit", page_)
         self.assertIn("Official summary", page_)
 
+    def test_cut_off_reply_is_retried_with_more_room(self):
+        from tracker.budget import Budget
+        orig = net.claude
+        seen = []
+        def flaky(model, system, prompt, *, api_key, max_tokens=1500, retries=7):
+            seen.append(max_tokens)
+            if len(seen) == 1:
+                return '{"relevant": true, "areas": ["Cou', {"input_tokens": 100, "output_tokens": 10, "stop_reason": "max_tokens"}
+            return '{"relevant": false, "areas": [], "topic": "Other", "reason": "x"}', {"input_tokens": 100, "output_tokens": 20, "stop_reason": "end_turn"}
+        net.claude = flaky
+        try:
+            bot = ai_mod.AI(CONFIG, "k", Budget(CONFIG, self.store, self.today))
+            out = bot.triage_bill({"print_no": "S1", "session": 2025, "title": "t", "law_section": "", "law_code": "", "summary": ""})
+        finally:
+            net.claude = orig
+        self.assertEqual(out["relevant"], False)
+        self.assertEqual(seen[1], seen[0] * 2)
+
+    def test_unreadable_reply_error_says_why(self):
+        from tracker.budget import Budget
+        orig = net.claude
+        net.claude = lambda *a, **k: ("I cannot tell from this.", {"input_tokens": 50, "output_tokens": 5, "stop_reason": "end_turn"})
+        try:
+            bot = ai_mod.AI(CONFIG, "k", Budget(CONFIG, self.store, self.today))
+            with self.assertRaises(net.AIError) as cm:
+                bot.triage_bill({"print_no": "S1", "session": 2025, "title": "t", "law_section": "", "law_code": "", "summary": ""})
+        finally:
+            net.claude = orig
+        self.assertIn("I cannot tell", str(cm.exception))
+        self.assertIn("end_turn", str(cm.exception))
+
+    def test_official_summaries_are_upgraded_later(self):
+        earlier = {"kind": "legislation", "entries": [{
+            "print_no": "S100", "session": 2025, "url": "u", "same_as": [], "title": "Court of claims filing time",
+            "sponsor": "", "law_section": "Court of Claims Act", "status": "", "event": "signed", "event_date": "2026-11-20",
+            "chapter": "600", "stage": "Signed into law", "areas": [], "topic": "Other", "takeaway": "",
+            "what_it_does": "Senate summary.", "effective": None, "official_summary": True}]}
+        self.store.save_week("legislation", "2026-11-21", earlier)
+        legislation.digest(CONFIG, self.store, FakeAI(), dt.datetime(2026, 12, 5, 7, 0), key="k", log=lambda *_: None)
+        e = self.store.load_week("legislation", "2026-11-21")["entries"][0]
+        self.assertFalse(e["official_summary"])
+        self.assertEqual(e["takeaway"], "Extends the time to file a claim.")
+
     def test_render(self):
         courts.collect(CONFIG, self.store, self.today, log=lambda *_: None)
         self.store.save_week("decisions", "2026-12-05", courts.digest(CONFIG, self.store, FakeAI(), self.today, log=lambda *_: None))
