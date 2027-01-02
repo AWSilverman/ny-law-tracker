@@ -17,11 +17,11 @@
   {
    "areas": [],
    "chapter": "595",
-   "effective": null,
+   "effective": "This act shall take effect immediately.",
    "event": "signed",
    "event_date": "2026-12-23",
    "law_section": "Environmental Conservation Law",
-   "official_summary": true,
+   "official_summary": false,
    "print_no": "A11560",
    "same_as": [
     "S10642"
@@ -30,11 +30,11 @@
    "sponsor": "Didi Barrett",
    "stage": "Signed Dec 23, 2026, Chapter 595",
    "status": "Signed by Governor",
-   "takeaway": "",
+   "takeaway": "For covered data centers, the bill gives the fiscal officer rulemaking power and makes violations of its labor provisions grounds for determinations and orders under Labor Law § 220-b, so agencies and litigants would enforce these labor standards through that process.",
    "title": "Enacts the responsible data center development act",
    "topic": "Environment & Energy",
    "url": "https://www.nysenate.gov/legislation/bills/2025/A11560",
-   "what_it_does": "Places a one year moratorium on the issuance of data center permits; requires utilities to establish an independent classification of service for large data centers; sets energy efficiency goals for data centers; provides for benefits for host communities; sets labor standards for the construction of data centers."
+   "what_it_does": "The bill's text shown here sets labor standards for covered data center construction, including a project labor agreement requirement, apprenticeship or workforce training mandates, prevailing wage for building service work, and a domestic iron and steel requirement. Enforcement is tied to listed Labor Law sections and the fiscal officer's jurisdiction, and the text says nothing in that section makes a covered project public work. The excerpt does not include the moratorium, utility rate classification, energy efficiency, or host community provisions described in the summary."
   },
   {
    "areas": [
